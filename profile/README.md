@@ -6,4 +6,4 @@ One pure-Rust distributed database built on TiKV — natively speaking PostgreSQ
 - Unlimited multi-tenancy, million-scale idle connection dehydration, and built-in per-tenant metering.
 - Drop-in primary or live replica for zero-downtime migration, read offloading, and cross-region backup.
 
-Website: [https://anydb.run](https://anydb.run)
+→ [https://anydb.run](https://anydb.run)
