@@ -1,6 +1,6 @@
 # AnyDB
 
-[![anydb.run](https://x-0.kdns.fr/yJsu-vg6apwfldBFD56Hx90c30xRWQx9tEzy86Lq2RY)](https://anydb.run)
+[![anydb.run](https://x-0.kdns.fr/ebFEAfNdPsAs6J3oEYNe6fAOaNQfcj-xL5HAGnfl_Cc)](https://anydb.run)
 
 One pure-Rust distributed database built on TiKV — natively speaking PostgreSQL 19, MariaDB 13, Oracle, and Valkey 9.
 
