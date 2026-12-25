@@ -1,0 +1,15 @@
+{
+  "name": "@anydb/readme",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare": "bun ./tool/hookInstall.js",
+    "minify": "bun ./tool/svgMinify.js",
+    "gen": "bun ./gen.js"
+  },
+  "devDependencies": {
+    "@1-/read": "^0.1.1",
+    "@3-/write": "^0.1.2",
+    "svgo": "^4.1.0"
+  }
+}

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none">
+<title>AnyDB 3D Icon - Relational Database</title>
+<style>
+.f-paper{fill:#F4FAFF}.f-frost{fill:#D8F0FE}.f-shade{fill:#9CD9FC}
+.f-accent{fill:#0EA5E9}.f-accent-hi{fill:#7DD3FC}.f-white{fill:#FFFFFF}
+.s-seam{stroke:#38BDF8;stroke-opacity:0.58;stroke-linecap:round;stroke-linejoin:round}
+.s-rim{stroke:#FFFFFF;stroke-opacity:0.92;stroke-linecap:round;stroke-linejoin:round}
+.s-wire{stroke:#1650C2;stroke-linecap:round;stroke-linejoin:round}
+/* @anim-start */
+.ic-db-sweep{animation:ic-db-sweep 3.4s linear infinite}
+@keyframes ic-db-sweep{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
+/* @anim-end */
+</style>
+<g id="ic-db">
+<g class="ic-solid">
+<ellipse class="f-paper" cx="40" cy="51.2" rx="22.5" ry="8.4"/>
+<path class="f-frost" d="M17.5 51.2V58a22.5 8.4 0 0 0 45 0v-6.8a22.5 8.4 0 0 1-45 0z"/>
+<ellipse class="f-paper" cx="40" cy="37.4" rx="22.5" ry="8.4"/>
+<path class="f-frost" d="M17.5 37.4v6.8a22.5 8.4 0 0 0 45 0v-6.8a22.5 8.4 0 0 1-45 0z"/>
+<ellipse class="f-paper" cx="40" cy="23.6" rx="22.5" ry="8.4"/>
+<path class="f-frost" d="M17.5 23.6v6.8a22.5 8.4 0 0 0 45 0v-6.8a22.5 8.4 0 0 1-45 0z"/>
+<path class="f-shade" d="M50 58.72A22.5 8.4 0 0 0 62.5 51.2V58A22.5 8.4 0 0 1 50 65.52zM50 44.92A22.5 8.4 0 0 0 62.5 37.4v6.8A22.5 8.4 0 0 1 50 51.72zM50 31.12A22.5 8.4 0 0 0 62.5 23.6v6.8A22.5 8.4 0 0 1 50 37.92z"/>
+<path class="s-seam" stroke-width="1" d="M19.55 47.7A22.5 8.4 0 1 0 60.45 47.7M17.5 51.2V58a22.5 8.4 0 0 0 45 0v-6.8M19.55 33.9A22.5 8.4 0 1 0 60.45 33.9M17.5 37.4v6.8a22.5 8.4 0 0 0 45 0v-6.8M17.5 23.6a22.5 8.4 0 1 0 45 0a22.5 8.4 0 1 0-45 0M17.5 23.6v6.8a22.5 8.4 0 0 0 45 0v-6.8"/>
+<path class="s-rim" stroke-width="1.2" d="M20.8 55A21.8 7.9 0 0 0 42.2 59.1M20.8 41.2A21.8 7.9 0 0 0 42.2 45.3M20.8 27.4A21.8 7.9 0 0 0 42.2 31.5M21.5 19.4A21.8 7.9 0 0 1 42.2 15.7"/>
+<path class="f-accent" fill-rule="evenodd" d="M24 23.6a16 6 0 1 0 32 0a16 6 0 1 0-32 0zM30.8 23.6a9.2 3.4 0 1 1 18.4 0a9.2 3.4 0 1 1-18.4 0z"/>
+<ellipse class="f-accent-hi" cx="40" cy="23.6" rx="4" ry="1.5"/>
+<path class="s-rim ic-db-sweep" stroke-width="1.6" pathLength="100" stroke-dasharray="18 82" d="M27.4 23.6a12.6 4.7 0 1 1 25.2 0a12.6 4.7 0 1 1-25.2 0z"/>
+</g>
+<g class="ic-wire" fill="none">
+<path class="s-wire" pathLength="100" stroke-width="1.3" d="M19.55 47.7A22.5 8.4 0 1 0 60.45 47.7"/>
+<path class="s-wire" pathLength="100" stroke-width="1.3" d="M17.5 51.2V58a22.5 8.4 0 0 0 45 0v-6.8"/>
+<path class="s-wire" pathLength="100" stroke-width="1.3" d="M19.55 33.9A22.5 8.4 0 1 0 60.45 33.9"/>
+<path class="s-wire" pathLength="100" stroke-width="1.3" d="M17.5 37.4v6.8a22.5 8.4 0 0 0 45 0v-6.8"/>
+<path class="s-wire" pathLength="100" stroke-width="1.3" d="M17.5 23.6a22.5 8.4 0 1 0 45 0a22.5 8.4 0 1 0-45 0z"/>
+<path class="s-wire" pathLength="100" stroke-width="1.3" d="M17.5 23.6v6.8a22.5 8.4 0 0 0 45 0v-6.8"/>
+<path class="s-wire" pathLength="100" stroke-width="1.3" d="M24 23.6a16 6 0 1 0 32 0a16 6 0 1 0-32 0z"/>
+<path class="s-wire" pathLength="100" stroke-width="1.3" d="M30.8 23.6a9.2 3.4 0 1 0 18.4 0a9.2 3.4 0 1 0-18.4 0z"/>
+</g>
+</g>
+</svg>

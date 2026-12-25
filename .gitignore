@@ -1,0 +1,11 @@
+node_modules
+.bun/
+.codegraph
+.DS_Store
+*.log
+*.swp
+*.swo
+*~
+*.tmp
+.env
+.env.*
