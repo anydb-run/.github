@@ -73,8 +73,8 @@ const orbitState = (thetaDeg, R = 1) => {
 
 const apexDy = (sec) => {
   if (sec <= 18.5) return 0
-  if (sec < 29.0) return -100 * smoothstep((sec - 18.5) / 10.5)
-  return -100
+  if (sec < 29.0) return -104 * smoothstep((sec - 18.5) / 10.5)
+  return -104
 }
 
 const FONT_FALLBACK =
@@ -224,7 +224,7 @@ const buildApexMoveKeyframes = () => {
       @keyframes apex-move {
         0%, ${stops[0]}
         ${stops.slice(1, -1).join('\n        ')}
-        ${PCT(29.0)}, 100% { transform: translate(0px, -100px); }
+        ${PCT(29.0)}, 100% { transform: translate(0px, -104px); }
       }`
 }
 
@@ -232,13 +232,13 @@ const buildWmMoveKeyframes = () => {
   const times = [18.5, 20.2, 22.0, 23.8, 25.6, 27.4, 29.0]
   const stops = times.map((t) => {
     const s = smoothstep((t - 18.5) / 10.5)
-    return `${PCT(t)} { transform: translate(0px, ${NUM(26 * s)}px) scale(${NUM(1 + 0.98 * s)}); }`
+    return `${PCT(t)} { transform: translate(0px, ${NUM(6 * s)}px) scale(${NUM(1 + 0.98 * s)}); }`
   })
   return `
       @keyframes wm-move {
         0%, ${stops[0]}
         ${stops.slice(1, -1).join('\n        ')}
-        ${PCT(29.0)}, 100% { transform: translate(0px, 26px) scale(1.98); }
+        ${PCT(29.0)}, 100% { transform: translate(0px, 6px) scale(1.98); }
       }`
 }
 
@@ -246,13 +246,13 @@ const buildCtaMoveKeyframes = () => {
   const times = [18.8, 20.5, 22.2, 23.9, 25.6, 27.3, 29.0]
   const stops = times.map((t) => {
     const s = smoothstep((t - 18.8) / 10.2)
-    return `${PCT(t)} { transform: translate(0px, ${NUM(-64 * s)}px) scale(${NUM(1 + 0.65 * s)}); }`
+    return `${PCT(t)} { transform: translate(0px, ${NUM(-106 * s)}px) scale(${NUM(1 + 0.65 * s)}); }`
   })
   return `
       @keyframes cta-move {
         0%, ${stops[0]}
         ${stops.slice(1, -1).join('\n        ')}
-        ${PCT(29.0)}, 100% { transform: translate(0px, -64px) scale(1.65); }
+        ${PCT(29.0)}, 100% { transform: translate(0px, -106px) scale(1.65); }
       }`
 }
 
@@ -552,10 +552,10 @@ ${el.iconStyles}
         }
         .layer-intro, .orbit-scale, .data-links, .blades-life, .hub-life, .hub-dark, .hub-rim,
         .turbine-life, .cap-item, .bh-orbit-glint, .wm-sheen, .cta-sheen { opacity: 0; }
-        .apex-move { transform: translate(0px, -100px); }
+        .apex-move { transform: translate(0px, -104px); }
         .bh-life { opacity: 1; transform: scale(2.12); }
-        .wm-move { transform: translate(0px, 26px) scale(1.98); }
-        .cta-move { transform: translate(0px, -64px) scale(1.65); }
+        .wm-move { transform: translate(0px, 6px) scale(1.98); }
+        .cta-move { transform: translate(0px, -106px) scale(1.65); }
       }
     </style>
 

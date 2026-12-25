@@ -1,1 +1,1 @@
-[![AnyDB](../out/ppt/11/en.svg)](https://anydb.run)
+[![AnyDB](../out/ppt/12/en.svg)](https://anydb.run)
