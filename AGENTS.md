@@ -5,7 +5,7 @@
 ## 每次修改必须改名
 
 - 每次修改 `src/` 中的徽章或图片资源，必须递增版本号改名（例如 `badge.8.svg` 改为 `badge.9.svg`），严禁复用原文件名。
-- `src/ppt/<N>.js` 生成的宽屏 PPT 产物位于 `out/ppt/<N>/zh.svg` 与 `out/ppt/<N>/en.svg`；修改 PPT 画面或文案后必须递增目录版本号（例如 `ppt/10` 改为 `ppt/11`）并删除旧目录产物。
+- `src/ppt/<N>.js` 生成的宽屏 PPT 产物位于 `out/ppt/<N>/zh.svg` 与 `out/ppt/<N>/en.svg`；修改 PPT 画面或文案后必须递增目录版本号（例如 `ppt/11` 改为 `ppt/12`）并删除旧目录产物。
 - 改名后必须删除被替代的旧版本源文件与压缩产物，仅保留需要继续保留的独立资源（如 `badge.8.svg`）。
 - 原因：GitHub（camo 图片代理）与 AtomGit CDN 会对同名图片做强缓存，原地覆盖会导致线上组织页长期显示旧图。
 
@@ -20,7 +20,7 @@
 
 - 所有修改均在 `src/` 中的源文件或 `src/ppt/<N>.js` 进行，不得直接手改 `out/` 下的压缩产物。
 - 独立 SVG 运行 `bun run minify`（提交时 `.githooks/pre-commit` 钩子也会自动执行），PPT 组合页运行 `./gen.js`。
-- `README.md` 与 `profile/README.md` 必须同步改为引用 `out/` 下的新压缩文件名（如 `./out/ppt/10/zh.svg` 与 `../out/ppt/10/en.svg`）。
+- `README.md` 与 `profile/README.md` 必须同步改为引用 `out/` 下的新压缩文件名（如 `./out/ppt/11/zh.svg` 与 `../out/ppt/11/en.svg`）。
 
 ## 校验与双端推送
 

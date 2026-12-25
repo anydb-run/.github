@@ -43,6 +43,11 @@ export const loadElements = async (elDir) => {
     if (ic.css) cssParts.push(ic.css)
     if (ic.defs) defsParts.push(ic.defs)
   }
+  const wordmarkDefs = mustMatch(
+    wmRaw,
+    /<g id="wm-paths">[\s\S]*?<\/g>/,
+    'wordmark paths'
+  )
   return {
     rotorDefs: mustMatch(
       rotorRaw,
@@ -51,11 +56,11 @@ export const loadElements = async (elDir) => {
     ),
     rotorUse:
       '<use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#hc"/>',
-    wordmarkDefs: mustMatch(
-      wmRaw,
-      /<g id="wm-paths">[\s\S]*?<\/g>/,
-      'wordmark paths'
-    ),
+    wordmarkDefs,
+    wordmarkPaths: wordmarkDefs
+      .replace(/^<g id="wm-paths">/, '')
+      .replace(/<\/g>$/, '')
+      .trim(),
     blackholeInner: bhGroup
       .replace(/^<g id="blackhole-el">/, '')
       .replace(/<\/g>\s*<\/svg>$/, '')

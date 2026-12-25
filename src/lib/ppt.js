@@ -2,7 +2,7 @@ import { renderTextPaths } from './textPath.js'
 
 const W = 1600
 const H = 780
-const T = 42
+const T = 29.5
 const CX = 800
 const CY = 315
 const RX = 545
@@ -92,8 +92,7 @@ const buildBladesSpinKeyframes = () => {
   return `
       @keyframes blades-spin {
         ${stops.join('\n        ')}
-        ${PCT(39.2)} { transform: rotate(-140deg); }
-        100% { transform: rotate(0deg); }
+        100% { transform: rotate(${NUM(8640 + 2160 * 0.6)}deg); }
       }`
 }
 
@@ -108,9 +107,7 @@ const buildOrbitScaleKeyframes = () => {
       @keyframes orbit-scale {
         0%, ${stops[0]}
         ${stops.slice(1).join('\n        ')}
-        ${PCT(41.4)} { opacity: 0; transform: scale(0.12); }
-        ${PCT(41.5)} { opacity: 0; transform: scale(1); }
-        100% { opacity: 1; transform: scale(1); }
+        100% { opacity: 0; transform: scale(0.12); }
       }`
 }
 
@@ -122,8 +119,7 @@ const buildBhLifeKeyframes = () => {
         ${PCT(19.8)} { opacity: 1; transform: scale(0.722); }
         ${PCT(22.6)} { opacity: 1; transform: scale(1.06); }
         ${PCT(25.8)} { opacity: 1; transform: scale(1.56); }
-        ${PCT(29.0)}, ${PCT(38.5)} { opacity: 1; transform: scale(2.12); }
-        ${PCT(40.4)}, 100% { opacity: 0; transform: scale(0.722); }
+        ${PCT(29.0)}, 100% { opacity: 1; transform: scale(2.12); }
       }`
 }
 
@@ -228,9 +224,7 @@ const buildApexMoveKeyframes = () => {
       @keyframes apex-move {
         0%, ${stops[0]}
         ${stops.slice(1, -1).join('\n        ')}
-        ${PCT(29.0)}, ${PCT(38.5)} { transform: translate(0px, -100px); }
-        ${PCT(40.2)} { transform: translate(0px, -24px); }
-        ${PCT(41.6)}, 100% { transform: translate(0px, 0px); }
+        ${PCT(29.0)}, 100% { transform: translate(0px, -100px); }
       }`
 }
 
@@ -244,9 +238,7 @@ const buildWmMoveKeyframes = () => {
       @keyframes wm-move {
         0%, ${stops[0]}
         ${stops.slice(1, -1).join('\n        ')}
-        ${PCT(29.0)}, ${PCT(38.5)} { transform: translate(0px, 26px) scale(1.98); }
-        ${PCT(40.2)} { transform: translate(0px, 6px) scale(1.24); }
-        ${PCT(41.6)}, 100% { transform: translate(0px, 0px) scale(1); }
+        ${PCT(29.0)}, 100% { transform: translate(0px, 26px) scale(1.98); }
       }`
 }
 
@@ -260,9 +252,7 @@ const buildCtaMoveKeyframes = () => {
       @keyframes cta-move {
         0%, ${stops[0]}
         ${stops.slice(1, -1).join('\n        ')}
-        ${PCT(29.0)}, ${PCT(38.5)} { transform: translate(0px, -64px) scale(1.65); }
-        ${PCT(40.2)} { transform: translate(0px, -15px) scale(1.16); }
-        ${PCT(41.6)}, 100% { transform: translate(0px, 0px) scale(1); }
+        ${PCT(29.0)}, 100% { transform: translate(0px, -64px) scale(1.65); }
       }`
 }
 
@@ -347,12 +337,12 @@ ${lines}
   const itemCss = t.items
     .map(
       (_, i) => `${buildItemAndLinkKeyframes(i)}
-      .c${i} { transform-origin: 0px 0px; animation: item-${i} ${T}s linear infinite; }
-      .c${i} .ic-wire .s-wire { stroke-dasharray: 100; animation: wire-${i} ${T}s ease-in-out infinite; }
-      .c${i} .ic-solid { animation: solid-${i} ${T}s ease-in-out infinite; }
-      .la${i} { transform-origin: 0px 0px; animation: link-${i} ${T}s linear infinite; }
+      .c${i} { transform-origin: 0px 0px; animation: item-${i} ${T}s linear 1 forwards; }
+      .c${i} .ic-wire .s-wire { stroke-dasharray: 100; animation: wire-${i} ${T}s ease-in-out 1 forwards; }
+      .c${i} .ic-solid { animation: solid-${i} ${T}s ease-in-out 1 forwards; }
+      .la${i} { transform-origin: 0px 0px; animation: link-${i} ${T}s linear 1 forwards; }
       .lp${i} { stroke-dasharray: 14 86; animation: link-stream 2.0s linear ${(-i * 0.33).toFixed(2)}s infinite; }
-      .l${i} { animation: lbl-${i} ${T}s linear infinite; }`
+      .l${i} { animation: lbl-${i} ${T}s linear 1 forwards; }`
     )
     .join('\n')
 
@@ -364,29 +354,30 @@ ${lines}
   <title>AnyDB</title>
   <defs>
     <style>
-      .orbit-scale { transform-origin: 0px 0px; animation: orbit-scale ${T}s linear infinite; }
+      .layer-intro { animation: intro-retire ${T}s linear 1 forwards; }
+      .orbit-scale { transform-origin: 0px 0px; animation: orbit-scale ${T}s linear 1 forwards; }
       .orb-main { stroke: #1650C2; stroke-opacity: 0.24; }
       .orb-sub { stroke: #0EA5E9; stroke-opacity: 0.22; }
-      .orb-dash { stroke: #0EA5E9; stroke-opacity: 0.32; animation: orb-flow 5.6s linear infinite, orb-dash-life ${T}s ease-in-out infinite; }
-      .orb-draw-in { stroke-dasharray: 100; animation: orb-draw-in ${T}s ease-in-out infinite; }
-      .orb-draw-main { stroke-dasharray: 100; animation: orb-draw-main ${T}s ease-in-out infinite; }
-      .orb-draw-out { stroke-dasharray: 100; animation: orb-draw-out ${T}s ease-in-out infinite; }
+      .orb-dash { stroke: #0EA5E9; stroke-opacity: 0.32; animation: orb-flow 5.6s linear infinite, orb-dash-life ${T}s ease-in-out 1 forwards; }
+      .orb-draw-in { stroke-dasharray: 100; animation: orb-draw-in ${T}s ease-in-out 1 forwards; }
+      .orb-draw-main { stroke-dasharray: 100; animation: orb-draw-main ${T}s ease-in-out 1 forwards; }
+      .orb-draw-out { stroke-dasharray: 100; animation: orb-draw-out ${T}s ease-in-out 1 forwards; }
 
       .link-rail { stroke: #1650C2; stroke-opacity: 0.24; }
       .link-pulse { stroke: #0EA5E9; stroke-opacity: 0.92; }
 
-      .apex-move { transform-origin: 0px 0px; animation: apex-move ${T}s linear infinite; }
-      .wm-move { transform-origin: 0px 0px; animation: wm-move ${T}s linear infinite; }
-      .cta-move { transform-origin: 0px 0px; animation: cta-move ${T}s linear infinite; }
+      .apex-move { transform-origin: 0px 0px; animation: apex-move ${T}s linear 1 forwards; }
+      .wm-move { transform-origin: 0px 0px; animation: wm-move ${T}s linear 1 forwards; }
+      .cta-move { transform-origin: 0px 0px; animation: cta-move ${T}s linear 1 forwards; }
 
-      .blades-life { transform-origin: 0px 0px; animation: blades-life ${T}s ease-in-out infinite; }
-      .blades-spin { transform-origin: 0px 0px; animation: blades-spin ${T}s linear infinite; }
-      .hub-life { transform-origin: 0px 0px; animation: hub-life ${T}s ease-in-out infinite; }
-      .hub-dark { transform-origin: 0px 0px; animation: hub-dark ${T}s ease-in-out infinite; }
-      .hub-rim { stroke: #52D6FF; transform-origin: 0px 0px; animation: hub-rim ${T}s ease-in-out infinite; }
+      .blades-life { transform-origin: 0px 0px; animation: blades-life ${T}s ease-in-out 1 forwards; }
+      .blades-spin { transform-origin: 0px 0px; animation: blades-spin ${T}s linear 1 forwards; }
+      .hub-life { transform-origin: 0px 0px; animation: hub-life ${T}s ease-in-out 1 forwards; }
+      .hub-dark { transform-origin: 0px 0px; animation: hub-dark ${T}s ease-in-out 1 forwards; }
+      .hub-rim { stroke: #52D6FF; transform-origin: 0px 0px; animation: hub-rim ${T}s ease-in-out 1 forwards; }
       .brand-rotor { fill: url(#logo-g-light); }
 
-      .turbine-life { transform-origin: 0px 0px; animation: turbine-life ${T}s ease-in-out infinite; }
+      .turbine-life { transform-origin: 0px 0px; animation: turbine-life ${T}s ease-in-out 1 forwards; }
       .turb-ring { stroke: url(#turb-ring-light); }
       .turb-fast { transform-origin: 0px 0px; animation: spin-cw 0.22s linear infinite; }
       .turb-spiral { transform-origin: 0px 0px; animation: spin-cw 0.36s linear infinite; }
@@ -395,12 +386,14 @@ ${lines}
       .turb-mid { stroke: #0EA5E9; }
       .turb-deep { stroke: #2563EB; }
 
-      .bh-life { transform-origin: 0px 0px; animation: bh-life ${T}s ease-in-out infinite; }
+      .bh-life { transform-origin: 0px 0px; animation: bh-life ${T}s ease-in-out 1 forwards; }
       .bh-tilt { transform-origin: 0px 0px; transform: rotate(-16deg); animation: tilt 9s ease-in-out infinite; }
+      .bh-orbit-glint { transform-origin: 0px 0px; animation: spin-cw 3.6s linear infinite; }
       .photon-ring { animation: pbreathe 3.2s ease-in-out infinite; }
 
       .wm-top { fill: url(#wm-top-light); }
       .wm-depth { fill: url(#wm-depth-light); }
+      .wm-sheen { opacity: 0; animation: wm-sheen 5.4s ease-in-out 29.4s infinite both; }
       .lbl-top { fill: url(#lbl-top-light); }
 
       .f-paper { fill: url(#g-paper-light); }
@@ -413,7 +406,8 @@ ${lines}
       .s-rim { stroke: #FFFFFF; stroke-opacity: 0.92; stroke-linecap: round; stroke-linejoin: round; }
       .s-wire { stroke: #1650C2; stroke-linecap: round; stroke-linejoin: round; }
 
-      .cta-sheen { animation: sheen-sweep ${T}s ease-in-out infinite; }
+      .cta-sheen { opacity: 0; animation: cta-sheen 5.4s ease-in-out 30.8s infinite both; }
+      .cta-rim { animation: cta-rim 5.4s ease-in-out 30.8s infinite both; }
       .chev-1 { animation: chev-push 1.6s ease-in-out -0.64s infinite; }
       .chev-2 { animation: chev-push 1.6s ease-in-out -0.28s infinite; }
 
@@ -460,20 +454,21 @@ ${lines}
 
       @keyframes orb-flow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -36px; } }
       @keyframes link-stream { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+      @keyframes intro-retire {
+        0%, ${PCT(28.8)} { opacity: 1; }
+        ${PCT(29.5)}, 100% { opacity: 0; }
+      }
       @keyframes orb-draw-in {
         0% { stroke-dashoffset: 100; }
-        ${PCT(1.8)}, ${PCT(41.4)} { stroke-dashoffset: 0; }
-        ${PCT(41.5)}, 100% { stroke-dashoffset: 100; }
+        ${PCT(1.8)}, 100% { stroke-dashoffset: 0; }
       }
       @keyframes orb-draw-main {
         0%, ${PCT(0.4)} { stroke-dashoffset: 100; }
-        ${PCT(2.8)}, ${PCT(41.4)} { stroke-dashoffset: 0; }
-        ${PCT(41.5)}, 100% { stroke-dashoffset: 100; }
+        ${PCT(2.8)}, 100% { stroke-dashoffset: 0; }
       }
       @keyframes orb-draw-out {
         0%, ${PCT(1.0)} { stroke-dashoffset: 100; }
-        ${PCT(3.6)}, ${PCT(41.4)} { stroke-dashoffset: 0; }
-        ${PCT(41.5)}, 100% { stroke-dashoffset: 100; }
+        ${PCT(3.6)}, 100% { stroke-dashoffset: 0; }
       }
       @keyframes orb-dash-life {
         0%, ${PCT(2.4)} { opacity: 0; }
@@ -504,14 +499,11 @@ ${lines}
 
       @keyframes blades-life {
         0%, ${PCT(8.2)} { opacity: 1; transform: scale(1); }
-        ${PCT(11.8)}, ${PCT(39.4)} { opacity: 0; transform: scale(0.94); }
-        ${PCT(40.1)} { opacity: 0.5; transform: scale(0.97); }
-        ${PCT(41.6)}, 100% { opacity: 1; transform: scale(1); }
+        ${PCT(11.8)}, 100% { opacity: 0; transform: scale(0.94); }
       }
       @keyframes hub-life {
         0%, ${PCT(17.6)} { opacity: 1; }
-        ${PCT(19.6)}, ${PCT(39.2)} { opacity: 0; }
-        ${PCT(41.4)}, 100% { opacity: 1; }
+        ${PCT(19.6)}, 100% { opacity: 0; }
       }
       @keyframes hub-dark {
         0%, ${PCT(14.8)} { opacity: 0; }
@@ -529,30 +521,37 @@ ${lines}
         ${PCT(16.5)} { opacity: 1; transform: scale(1.03); }
         ${PCT(20.8)}, 100% { opacity: 0; transform: rotate(-16deg) scaleX(1.04) scaleY(0.6); }
       }
-      @keyframes sheen-sweep {
-        0%, ${PCT(29.75)} { transform: translateX(${NUM(-ctaW / 2 - 90)}px) skewX(-22deg); opacity: 0; }
-        ${PCT(30.45)} { opacity: 0.56; }
-        ${PCT(31.25)}, ${PCT(34.35)} { transform: translateX(${NUM(ctaW / 2 + 90)}px) skewX(-22deg); opacity: 0; }
-        ${PCT(34.36)} { transform: translateX(${NUM(-ctaW / 2 - 90)}px) skewX(-22deg); opacity: 0; }
-        ${PCT(35.05)} { opacity: 0.5; }
-        ${PCT(35.85)}, 100% { transform: translateX(${NUM(ctaW / 2 + 90)}px) skewX(-22deg); opacity: 0; }
+      @keyframes wm-sheen {
+        0% { transform: translateX(0px) skewX(-22deg); opacity: 0; }
+        6% { opacity: 0.88; }
+        24%, 100% { transform: translateX(76px) skewX(-22deg); opacity: 0; }
+      }
+      @keyframes cta-sheen {
+        0% { transform: translateX(${NUM(-ctaW / 2 - 90)}px) skewX(-22deg); opacity: 0; }
+        6% { opacity: 0.62; }
+        24%, 100% { transform: translateX(${NUM(ctaW / 2 + 90)}px) skewX(-22deg); opacity: 0; }
+      }
+      @keyframes cta-rim {
+        0%, 30%, 100% { stroke-opacity: 0.24; }
+        12% { stroke-opacity: 0.64; }
       }
 ${itemCss}
 ${el.iconStyles}
 
       @media (prefers-reduced-motion: reduce) {
-        .orbit-scale, .orb-main, .orb-sub, .orb-dash, .link-arm, .link-pulse,
+        .layer-intro, .orbit-scale, .orb-main, .orb-sub, .orb-dash, .link-arm, .link-pulse,
         .apex-move, .wm-move, .cta-move,
         .blades-life, .blades-spin, .hub-life, .hub-dark, .hub-rim,
         .turbine-life, .turb-fast, .turb-spiral, .turb-wake,
-        .bh-life, .bh-tilt, .photon-ring,
+        .bh-life, .bh-tilt, .bh-orbit-glint, .photon-ring,
         .pf0, .pf1, .pf2, .pf3, .pf4, .pf5, .sf0, .sf1,
-        .cap-item, .cap-lbl, .ic-wire .s-wire, .ic-solid, .cta-sheen, .chev-1, .chev-2,
+        .cap-item, .cap-lbl, .ic-wire .s-wire, .ic-solid,
+        .wm-sheen, .cta-sheen, .cta-rim, .chev-1, .chev-2,
         [class*="ic-"] {
           animation: none !important;
         }
-        .orbit-scale, #data-links, .blades-life, .hub-life, .hub-dark, .hub-rim,
-        .turbine-life, .cap-item, .cta-sheen { opacity: 0; }
+        .layer-intro, .orbit-scale, .data-links, .blades-life, .hub-life, .hub-dark, .hub-rim,
+        .turbine-life, .cap-item, .bh-orbit-glint, .wm-sheen, .cta-sheen { opacity: 0; }
         .apex-move { transform: translate(0px, -100px); }
         .bh-life { opacity: 1; transform: scale(2.12); }
         .wm-move { transform: translate(0px, 26px) scale(1.98); }
@@ -562,6 +561,9 @@ ${el.iconStyles}
 
     <clipPath id="cta-clip">
       <rect x="${NUM(-ctaW / 2)}" y="${NUM(-ctaH / 2)}" width="${ctaW}" height="${ctaH}" rx="${ctaH / 2}" />
+    </clipPath>
+    <clipPath id="wm-clip">
+      ${el.wordmarkPaths}
     </clipPath>
 
     <linearGradient id="logo-g-light" x1="10" y1="10" x2="118" y2="118" gradientUnits="userSpaceOnUse">
@@ -647,6 +649,18 @@ ${el.iconStyles}
       <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.58" />
       <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
     </linearGradient>
+    <linearGradient id="wm-sheen-g" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+      <stop offset="35%" stop-color="#E0F2FE" stop-opacity="0.45" />
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.92" />
+      <stop offset="65%" stop-color="#E0F2FE" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="bh-glint-g" x1="-7" y1="-7" x2="7" y2="7" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1" />
+      <stop offset="55%" stop-color="#7DD3FC" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.15" />
+    </linearGradient>
 
     <filter id="bh-glow" filterUnits="userSpaceOnUse" x="-26" y="-22" width="52" height="44">
       <feGaussianBlur stdDeviation="0.62" result="g" />
@@ -697,92 +711,111 @@ ${el.iconStyles}
     ${el.iconDefs}
   </defs>
 
-  <g transform="translate(${CX} ${CY})">
-    <g class="orbit-scale" fill="none">
-      <path class="orb-sub orb-draw-out" vector-effect="non-scaling-stroke" pathLength="100" d="${ellipsePath(630, 248)}" stroke-width="0.9" stroke-linecap="round" />
-      <path class="orb-main orb-draw-main" vector-effect="non-scaling-stroke" pathLength="100" d="${ellipsePath(RX, RY)}" stroke-width="1.2" stroke-linecap="round" />
-      <ellipse class="orb-dash" vector-effect="non-scaling-stroke" cx="0" cy="0" rx="${RX}" ry="${RY}" stroke-width="1.4" stroke-dasharray="10 8" stroke-linecap="round" />
-      <path class="orb-sub orb-draw-in" vector-effect="non-scaling-stroke" pathLength="100" d="${ellipsePath(345, 136)}" stroke-width="1" stroke-linecap="round" />
+  <svg id="layer-intro-orbit" class="layer-intro" x="0" y="0" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" overflow="visible">
+    <g transform="translate(${CX} ${CY})">
+      <g class="orbit-scale" fill="none">
+        <path class="orb-sub orb-draw-out" vector-effect="non-scaling-stroke" pathLength="100" d="${ellipsePath(630, 248)}" stroke-width="0.9" stroke-linecap="round" />
+        <path class="orb-main orb-draw-main" vector-effect="non-scaling-stroke" pathLength="100" d="${ellipsePath(RX, RY)}" stroke-width="1.2" stroke-linecap="round" />
+        <ellipse class="orb-dash" vector-effect="non-scaling-stroke" cx="0" cy="0" rx="${RX}" ry="${RY}" stroke-width="1.4" stroke-dasharray="10 8" stroke-linecap="round" />
+        <path class="orb-sub orb-draw-in" vector-effect="non-scaling-stroke" pathLength="100" d="${ellipsePath(345, 136)}" stroke-width="1" stroke-linecap="round" />
+      </g>
     </g>
-  </g>
 
-  <g id="data-links" transform="translate(${CX} ${CY}) scale(1 ${NUM3(ASPECT)})">
+    <g class="data-links" transform="translate(${CX} ${CY}) scale(1 ${NUM3(ASPECT)})">
 ${linkMarkup}
-  </g>
-
-  <g transform="translate(${CX} ${APEX_Y})">
-    <g class="apex-move">
-      <g class="turbine-life">
-        <circle class="turb-ring" cx="0" cy="0" r="35" fill="none" stroke-width="32" />
-        <g class="turb-fast" fill="none" stroke-linecap="round">
-          <path class="turb-hi" d="M 30 0 A 30 30 0 0 1 9 29" stroke-width="4.6" stroke-opacity="0.88" />
-          <path class="turb-mid" d="M 0 36 A 36 36 0 0 1 -34 12" stroke-width="5.2" stroke-opacity="0.82" />
-          <path class="turb-hi" d="M -30 0 A 30 30 0 0 1 -9 -29" stroke-width="4.6" stroke-opacity="0.88" />
-          <path class="turb-mid" d="M 0 -36 A 36 36 0 0 1 34 -12" stroke-width="5.2" stroke-opacity="0.82" />
-        </g>
-        <g class="turb-spiral" fill="none" stroke-linecap="round">
-          <path class="turb-hi" d="M 51 0 C 46 28, 22 36, 12 15" stroke-width="2.6" stroke-opacity="0.84" />
-          <path class="turb-deep" d="M 0 51 C -28 46, -36 22, -15 12" stroke-width="2.4" stroke-opacity="0.72" />
-          <path class="turb-hi" d="M -51 0 C -46 -28, -22 -36, -12 -15" stroke-width="2.6" stroke-opacity="0.84" />
-          <path class="turb-deep" d="M 0 -51 C 28 -46, 36 -22, 15 -12" stroke-width="2.4" stroke-opacity="0.72" />
-        </g>
-        <g class="turb-wake" fill="none" stroke-linecap="round">
-          <path class="turb-mid" d="M 56 -10 A 57 57 0 0 1 28 50" stroke-width="1.6" stroke-opacity="0.54" />
-          <path class="turb-hi" d="M -22 54 A 58 58 0 0 1 -57 12" stroke-width="1.6" stroke-opacity="0.48" />
-          <path class="turb-mid" d="M -56 10 A 57 57 0 0 1 -28 -50" stroke-width="1.6" stroke-opacity="0.54" />
-          <path class="turb-hi" d="M 22 -54 A 58 58 0 0 1 57 -12" stroke-width="1.6" stroke-opacity="0.48" />
-        </g>
-      </g>
-      <g class="blades-life">
-        <g class="blades-spin">
-          <g class="brand-rotor" transform="scale(0.95) translate(-64 -64)">
-            <use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/>
-          </g>
-        </g>
-      </g>
-      <g class="hub-life">
-        <g class="brand-rotor" transform="scale(0.95) translate(-64 -64)">
-          <use href="#hc"/>
-        </g>
-      </g>
-      <circle class="hub-dark" cx="0" cy="0" r="17.1" fill="#01030C" />
-      <circle class="hub-rim" cx="0" cy="0" r="17.5" fill="none" stroke-width="1.5" />
-      <g class="bh-life">
-        <g class="bh-tilt">
-          <g transform="scale(3.7)">
-            ${el.blackholeInner}
-          </g>
-        </g>
-      </g>
     </g>
-  </g>
 
-  <g transform="translate(${CX} ${WM_Y})">
-    <g class="wm-move">
-      <g transform="scale(3.45) translate(-65.36 -19.4)">
-        <use class="wm-depth" href="#wm-paths" transform="translate(0.46 0.80)" />
-        <use class="wm-top" href="#wm-paths" />
-      </g>
-    </g>
-  </g>
-
-  <g id="capabilities" transform="translate(${CX} ${CY})">
+    <g id="capabilities" transform="translate(${CX} ${CY})">
 ${itemMarkup}
-  </g>
+    </g>
+  </svg>
 
-  <g transform="translate(${CX} ${CTA_Y})">
-    <g class="cta-move">
-      <rect x="${NUM(-ctaW / 2)}" y="${NUM(-ctaH / 2)}" width="${ctaW}" height="${ctaH}" rx="${ctaH / 2}" fill="url(#cta-g)" />
-      <g clip-path="url(#cta-clip)">
-        <rect class="cta-sheen" x="-36" y="${NUM(-ctaH / 2 - 8)}" width="72" height="${ctaH + 16}" fill="url(#cta-sheen-g)" />
-      </g>
-      <rect x="${NUM(-ctaW / 2 + 0.75)}" y="${NUM(-ctaH / 2 + 0.75)}" width="${ctaW - 1.5}" height="${ctaH - 1.5}" rx="${NUM((ctaH - 1.5) / 2)}" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.2" />
-      ${ctaLabelNode}
-      <g transform="translate(${NUM(ctaChevX)} -8.4) scale(1.05)" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-        <g class="chev-1"><use href="#ch1" /></g>
-        <g class="chev-2"><use href="#ch2" /></g>
+  <svg id="layer-intro-rotor" class="layer-intro" x="0" y="0" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" overflow="visible">
+    <g transform="translate(${CX} ${APEX_Y})">
+      <g class="apex-move">
+        <g class="turbine-life">
+          <circle class="turb-ring" cx="0" cy="0" r="35" fill="none" stroke-width="32" />
+          <g class="turb-fast" fill="none" stroke-linecap="round">
+            <path class="turb-hi" d="M 30 0 A 30 30 0 0 1 9 29" stroke-width="4.6" stroke-opacity="0.88" />
+            <path class="turb-mid" d="M 0 36 A 36 36 0 0 1 -34 12" stroke-width="5.2" stroke-opacity="0.82" />
+            <path class="turb-hi" d="M -30 0 A 30 30 0 0 1 -9 -29" stroke-width="4.6" stroke-opacity="0.88" />
+            <path class="turb-mid" d="M 0 -36 A 36 36 0 0 1 34 -12" stroke-width="5.2" stroke-opacity="0.82" />
+          </g>
+          <g class="turb-spiral" fill="none" stroke-linecap="round">
+            <path class="turb-hi" d="M 51 0 C 46 28, 22 36, 12 15" stroke-width="2.6" stroke-opacity="0.84" />
+            <path class="turb-deep" d="M 0 51 C -28 46, -36 22, -15 12" stroke-width="2.4" stroke-opacity="0.72" />
+            <path class="turb-hi" d="M -51 0 C -46 -28, -22 -36, -12 -15" stroke-width="2.6" stroke-opacity="0.84" />
+            <path class="turb-deep" d="M 0 -51 C 28 -46, 36 -22, 15 -12" stroke-width="2.4" stroke-opacity="0.72" />
+          </g>
+          <g class="turb-wake" fill="none" stroke-linecap="round">
+            <path class="turb-mid" d="M 56 -10 A 57 57 0 0 1 28 50" stroke-width="1.6" stroke-opacity="0.54" />
+            <path class="turb-hi" d="M -22 54 A 58 58 0 0 1 -57 12" stroke-width="1.6" stroke-opacity="0.48" />
+            <path class="turb-mid" d="M -56 10 A 57 57 0 0 1 -28 -50" stroke-width="1.6" stroke-opacity="0.54" />
+            <path class="turb-hi" d="M 22 -54 A 58 58 0 0 1 57 -12" stroke-width="1.6" stroke-opacity="0.48" />
+          </g>
+        </g>
+        <g class="blades-life">
+          <g class="blades-spin">
+            <g class="brand-rotor" transform="scale(0.95) translate(-64 -64)">
+              <use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/>
+            </g>
+          </g>
+        </g>
+        <g class="hub-life">
+          <g class="brand-rotor" transform="scale(0.95) translate(-64 -64)">
+            <use href="#hc"/>
+          </g>
+        </g>
+        <circle class="hub-dark" cx="0" cy="0" r="17.1" fill="#01030C" />
+        <circle class="hub-rim" cx="0" cy="0" r="17.5" fill="none" stroke-width="1.5" />
       </g>
     </g>
-  </g>
+  </svg>
+
+  <svg id="layer-hero-blackhole" class="layer-hero" x="0" y="0" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" overflow="visible">
+    <g transform="translate(${CX} ${APEX_Y})">
+      <g class="apex-move">
+        <g class="bh-life">
+          <g class="bh-tilt">
+            <g transform="scale(3.7)">
+              ${el.blackholeInner}
+              <circle class="bh-orbit-glint" cx="0" cy="0" r="6.62" fill="none" stroke="url(#bh-glint-g)" stroke-width="0.62" stroke-linecap="round" stroke-dasharray="9.5 32.1" filter="url(#bh-glow)" />
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  </svg>
+
+  <svg id="layer-hero-wordmark" class="layer-hero" x="0" y="0" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" overflow="visible">
+    <g transform="translate(${CX} ${WM_Y})">
+      <g class="wm-move">
+        <g transform="scale(3.45) translate(-65.36 -19.4)">
+          <use class="wm-depth" href="#wm-paths" transform="translate(0.46 0.80)" />
+          <use class="wm-top" href="#wm-paths" />
+          <g clip-path="url(#wm-clip)">
+            <rect class="wm-sheen" x="28" y="12" width="12" height="16" fill="url(#wm-sheen-g)" />
+          </g>
+        </g>
+      </g>
+    </g>
+  </svg>
+
+  <svg id="layer-hero-cta" class="layer-hero" x="0" y="0" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" overflow="visible">
+    <g transform="translate(${CX} ${CTA_Y})">
+      <g class="cta-move">
+        <rect x="${NUM(-ctaW / 2)}" y="${NUM(-ctaH / 2)}" width="${ctaW}" height="${ctaH}" rx="${ctaH / 2}" fill="url(#cta-g)" />
+        <g clip-path="url(#cta-clip)">
+          <rect class="cta-sheen" x="-36" y="${NUM(-ctaH / 2 - 8)}" width="72" height="${ctaH + 16}" fill="url(#cta-sheen-g)" />
+        </g>
+        <rect class="cta-rim" x="${NUM(-ctaW / 2 + 0.75)}" y="${NUM(-ctaH / 2 + 0.75)}" width="${ctaW - 1.5}" height="${ctaH - 1.5}" rx="${NUM((ctaH - 1.5) / 2)}" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.2" />
+        ${ctaLabelNode}
+        <g transform="translate(${NUM(ctaChevX)} -8.4) scale(1.05)" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <g class="chev-1"><use href="#ch1" /></g>
+          <g class="chev-2"><use href="#ch2" /></g>
+        </g>
+      </g>
+    </g>
+  </svg>
 </svg>`
 }
