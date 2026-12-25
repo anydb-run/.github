@@ -1,19 +1,46 @@
 import { renderTextPaths } from './textPath.js'
 
-const W = 1600
-const H = 780
-const T = 29.5
-const CX = 800
-const CY = 315
-const RX = 545
-const RY = 215
-const ASPECT = RY / RX
+export const WIDE_LAYOUT = {
+  w: 1600,
+  h: 780,
+  tIntro: 29.5,
+  cx: 800,
+  cy: 315,
+  rx: 545,
+  ry: 215,
+  orbOutRx: 630,
+  orbOutRy: 248,
+  orbInRx: 345,
+  orbInRy: 136,
+  perspAmp: 0.1,
+  linkStart: 516,
+  linkEnd: 66,
+  linkCtrlX: 290,
+  linkCtrlY: -42,
+  apexY: 286,
+  apexDy: -104,
+  rotorScale: 0.95,
+  turbineScale: 1,
+  bhBaseScale: 3.7,
+  bhMid1Scale: 1.06,
+  bhMid2Scale: 1.56,
+  bhFinalScale: 2.12,
+  wmY: 376,
+  wmDy: 6,
+  wmBaseScale: 3.45,
+  wmFinalScale: 1.98,
+  iconScale: 1.65,
+  labelSizeZh: 22.5,
+  labelSizeEn: 20.5,
+  labelY1: 68,
+  labelY2: [62, 86],
+  ctaY: 708,
+  ctaDy: -106,
+  ctaH: 58,
+  ctaFinalScale: 1.65,
+  ctaFontSize: 22
+}
 
-const APEX_Y = 286
-const WM_Y = 376
-const CTA_Y = 708
-
-const PCT = (sec) => `${((sec / T) * 100).toFixed(2)}%`
 const NUM = (v) => {
   const n = Math.round(v * 10) / 10
   return Number.isInteger(n) ? String(n) : String(n)
@@ -60,140 +87,168 @@ const deltaTheta = (sec) => {
   return 10 * sec + (20 * 18.0) / 3 + 20 * (sec - 24.5)
 }
 const orbitTheta = (i, sec) => 200 + i * 60 + deltaTheta(sec)
-const orbitState = (thetaDeg, R = 1) => {
-  const rad = deg2rad(thetaDeg)
-  const persp = 0.98 + 0.1 * Math.sin(rad)
-  return {
-    x: RX * R * Math.cos(rad),
-    y: RY * R * Math.sin(rad),
-    persp,
-    sc: persp * (0.35 + 0.65 * R)
-  }
-}
-
-const apexDy = (sec) => {
-  if (sec <= 18.5) return 0
-  if (sec < 29.0) return -104 * smoothstep((sec - 18.5) / 10.5)
-  return -104
-}
 
 const FONT_FALLBACK =
   "-apple-system,BlinkMacSystemFont,'SF Pro Rounded','PingFang SC','Hiragino Sans GB','Segoe UI',sans-serif"
 
-// Blades accelerate cleanly over ACCEL = 12s to 2160 deg/s (6 rev/s, 8640 deg = 24 turns)
-const buildBladesSpinKeyframes = () => {
-  const times = [
-    0, 1.5, 3.0, 4.2, 5.2, 6.0, 6.8, 7.5, 8.1, 8.7, 9.2, 9.7, 10.2, 10.7, 11.2, 11.6, 12.0, 12.6
-  ]
-  const stops = times.map((t) => {
-    const deg = t <= 12 ? 8640 * normTravel(t / 12) : 8640 + 2160 * (t - 12)
-    return `${PCT(t)} { transform: rotate(${NUM(deg)}deg); }`
-  })
-  return `
+const renderFlatLabel = (key, text, y, size, paths) => {
+  const g = paths[key]
+  if (g && g.d) {
+    return `<path class="lbl-top" d="${g.d}" transform="translate(0 ${y})" />`
+  }
+  const dy = Math.round(size * 0.34)
+  return `<text class="lbl-top" x="0" y="${y + dy}" text-anchor="middle" font-family="${FONT_FALLBACK}" font-size="${size}" font-weight="600">${text}</text>`
+}
+
+export const renderPpt = (lang, t, el, layout = WIDE_LAYOUT) => {
+  const cfg = { ...WIDE_LAYOUT, ...layout }
+  const W = cfg.w
+  const H = cfg.h
+  const T = cfg.tIntro
+  const CX = cfg.cx
+  const CY = cfg.cy
+  const RX = cfg.rx
+  const RY = cfg.ry
+  const ASPECT = RY / RX
+  const APEX_Y = cfg.apexY
+  const WM_Y = cfg.wmY
+  const CTA_Y = cfg.ctaY
+  const hubR = 18 * cfg.rotorScale
+  const bhStartScale = NUM3(hubR / (cfg.bhBaseScale * 6.4))
+
+  const PCT = (sec) => `${((sec / T) * 100).toFixed(2)}%`
+
+  const orbitState = (thetaDeg, R = 1) => {
+    const rad = deg2rad(thetaDeg)
+    const persp = 0.98 + cfg.perspAmp * Math.sin(rad)
+    return {
+      x: RX * R * Math.cos(rad),
+      y: RY * R * Math.sin(rad),
+      persp,
+      sc: persp * (0.35 + 0.65 * R)
+    }
+  }
+
+  const apexDyAt = (sec) => {
+    if (sec <= 18.5) return 0
+    if (sec < 29.0) return cfg.apexDy * smoothstep((sec - 18.5) / 10.5)
+    return cfg.apexDy
+  }
+
+  // Blades accelerate cleanly over ACCEL = 12s to 2160 deg/s (6 rev/s, 8640 deg = 24 turns)
+  const buildBladesSpinKeyframes = () => {
+    const times = [
+      0, 1.5, 3.0, 4.2, 5.2, 6.0, 6.8, 7.5, 8.1, 8.7, 9.2, 9.7, 10.2, 10.7, 11.2, 11.6, 12.0, 12.6
+    ]
+    const stops = times.map((t) => {
+      const deg = t <= 12 ? 8640 * normTravel(t / 12) : 8640 + 2160 * (t - 12)
+      return `${PCT(t)} { transform: rotate(${NUM(deg)}deg); }`
+    })
+    return `
       @keyframes blades-spin {
         ${stops.join('\n        ')}
         100% { transform: rotate(${NUM(8640 + 2160 * 0.6)}deg); }
       }`
-}
+  }
 
-const buildOrbitScaleKeyframes = () => {
-  const times = [12.5, 14.5, 16.5, 18.5, 20.5, 22.5, 24.5, 26.5, 28.5]
-  const stops = times.map((t) => {
-    const r = orbitScale(t)
-    const op = t <= 26.8 ? 1 : t >= 28.5 ? 0 : 1 - (t - 26.8) / 1.7
-    return `${PCT(t)} { opacity: ${NUM(op)}; transform: scale(${NUM3(r)}); }`
-  })
-  return `
+  const buildOrbitScaleKeyframes = () => {
+    const times = [12.5, 14.5, 16.5, 18.5, 20.5, 22.5, 24.5, 26.5, 28.5]
+    const stops = times.map((t) => {
+      const r = orbitScale(t)
+      const op = t <= 26.8 ? 1 : t >= 28.5 ? 0 : 1 - (t - 26.8) / 1.7
+      return `${PCT(t)} { opacity: ${NUM(op)}; transform: scale(${NUM3(r)}); }`
+    })
+    return `
       @keyframes orbit-scale {
         0%, ${stops[0]}
         ${stops.slice(1).join('\n        ')}
         100% { opacity: 0; transform: scale(0.12); }
       }`
-}
+  }
 
-// Exact 1:1 hub-matched scale: 0.722 * 3.7 * 6.4 = 17.1px == #hc radius
-const buildBhLifeKeyframes = () => {
-  return `
+  // Exact 1:1 hub-matched scale: bhStartScale * bhBaseScale * 6.4 == hubR (18 * rotorScale)
+  const buildBhLifeKeyframes = () => {
+    return `
       @keyframes bh-life {
-        0%, ${PCT(16.5)} { opacity: 0; transform: scale(0.722); }
-        ${PCT(19.8)} { opacity: 1; transform: scale(0.722); }
-        ${PCT(22.6)} { opacity: 1; transform: scale(1.06); }
-        ${PCT(25.8)} { opacity: 1; transform: scale(1.56); }
-        ${PCT(29.0)}, 100% { opacity: 1; transform: scale(2.12); }
+        0%, ${PCT(16.5)} { opacity: 0; transform: scale(${bhStartScale}); }
+        ${PCT(19.8)} { opacity: 1; transform: scale(${bhStartScale}); }
+        ${PCT(22.6)} { opacity: 1; transform: scale(${NUM3(cfg.bhMid1Scale)}); }
+        ${PCT(25.8)} { opacity: 1; transform: scale(${NUM3(cfg.bhMid2Scale)}); }
+        ${PCT(29.0)}, 100% { opacity: 1; transform: scale(${NUM3(cfg.bhFinalScale)}); }
       }`
-}
+  }
 
-const buildItemAndLinkKeyframes = (i) => {
-  const enter = 0.6 + i * 0.7
-  const suck = 13.0 + i * 2.2
-  const dur = 3.8
-  const wStart = orbitOmega(suck)
-  const thStart = orbitTheta(i, suck)
+  const buildItemAndLinkKeyframes = (i) => {
+    const enter = 0.6 + i * 0.7
+    const suck = 13.0 + i * 2.2
+    const dur = 3.8
+    const wStart = orbitOmega(suck)
+    const thStart = orbitTheta(i, suck)
 
-  const itemLines = []
-  const linkLines = []
+    const itemLines = []
+    const linkLines = []
 
-  const e0 = orbitState(orbitTheta(i, enter), orbitScale(enter))
-  const eOverT = enter + 0.48
-  const eOver = orbitState(orbitTheta(i, eOverT), orbitScale(eOverT))
-  const eSettleT = enter + 0.75
-  const eSettle = orbitState(orbitTheta(i, eSettleT), orbitScale(eSettleT))
+    const e0 = orbitState(orbitTheta(i, enter), orbitScale(enter))
+    const eOverT = enter + 0.48
+    const eOver = orbitState(orbitTheta(i, eOverT), orbitScale(eOverT))
+    const eSettleT = enter + 0.75
+    const eSettle = orbitState(orbitTheta(i, eSettleT), orbitScale(eSettleT))
 
-  itemLines.push(
-    `0%, ${PCT(enter)} { opacity: 0; transform: translate(${NUM(e0.x)}px, ${NUM(e0.y)}px) scale(${NUM(e0.sc * 0.72)}) rotate(0deg); }`,
-    `${PCT(eOverT)} { opacity: 1; transform: translate(${NUM(eOver.x)}px, ${NUM(eOver.y)}px) scale(${NUM(eOver.sc * 1.04)}) rotate(0deg); }`,
-    `${PCT(eSettleT)} { opacity: 1; transform: translate(${NUM(eSettle.x)}px, ${NUM(eSettle.y)}px) scale(${NUM(eSettle.sc)}) rotate(0deg); }`
-  )
-
-  linkLines.push(
-    `0%, ${PCT(enter)} { opacity: 0; transform: rotate(${NUM(orbitTheta(i, enter))}deg) scale(0.15); }`,
-    `${PCT(enter + 0.65)} { opacity: 1; transform: rotate(${NUM(orbitTheta(i, enter + 0.65))}deg) scale(${NUM3(orbitScale(enter + 0.65))}); }`
-  )
-
-  for (let t = eSettleT + 1.1; t < suck - 0.35; t += 1.1) {
-    const st = orbitState(orbitTheta(i, t), orbitScale(t))
     itemLines.push(
-      `${PCT(t)} { opacity: 1; transform: translate(${NUM(st.x)}px, ${NUM(st.y)}px) scale(${NUM(st.sc)}) rotate(0deg); }`
+      `0%, ${PCT(enter)} { opacity: 0; transform: translate(${NUM(e0.x)}px, ${NUM(e0.y)}px) scale(${NUM(e0.sc * 0.72)}) rotate(0deg); }`,
+      `${PCT(eOverT)} { opacity: 1; transform: translate(${NUM(eOver.x)}px, ${NUM(eOver.y)}px) scale(${NUM(eOver.sc * 1.04)}) rotate(0deg); }`,
+      `${PCT(eSettleT)} { opacity: 1; transform: translate(${NUM(eSettle.x)}px, ${NUM(eSettle.y)}px) scale(${NUM(eSettle.sc)}) rotate(0deg); }`
     )
-  }
-  for (let t = enter + 2.25; t < suck - 0.5; t += 1.6) {
+
     linkLines.push(
-      `${PCT(t)} { opacity: 1; transform: rotate(${NUM(orbitTheta(i, t))}deg) scale(${NUM3(orbitScale(t))}); }`
+      `0%, ${PCT(enter)} { opacity: 0; transform: rotate(${NUM(orbitTheta(i, enter))}deg) scale(0.15); }`,
+      `${PCT(enter + 0.65)} { opacity: 1; transform: rotate(${NUM(orbitTheta(i, enter + 0.65))}deg) scale(${NUM3(orbitScale(enter + 0.65))}); }`
     )
-  }
 
-  const sStart = orbitState(thStart, orbitScale(suck))
-  itemLines.push(
-    `${PCT(suck)} { opacity: 1; transform: translate(${NUM(sStart.x)}px, ${NUM(sStart.y)}px) scale(${NUM(sStart.sc)}) rotate(0deg); }`
-  )
-  linkLines.push(
-    `${PCT(suck)} { opacity: 1; transform: rotate(${NUM(thStart)}deg) scale(${NUM3(orbitScale(suck))}); }`
-  )
+    for (let t = eSettleT + 1.1; t < suck - 0.35; t += 1.1) {
+      const st = orbitState(orbitTheta(i, t), orbitScale(t))
+      itemLines.push(
+        `${PCT(t)} { opacity: 1; transform: translate(${NUM(st.x)}px, ${NUM(st.y)}px) scale(${NUM(st.sc)}) rotate(0deg); }`
+      )
+    }
+    for (let t = enter + 2.25; t < suck - 0.5; t += 1.6) {
+      linkLines.push(
+        `${PCT(t)} { opacity: 1; transform: rotate(${NUM(orbitTheta(i, t))}deg) scale(${NUM3(orbitScale(t))}); }`
+      )
+    }
 
-  const steps = 10
-  for (let k = 1; k <= steps; k++) {
-    const u = k / steps
-    const t = suck + dur * u
-    const r = orbitScale(t) * Math.pow(Math.max(0.015, 1 - u * u), 1.15)
-    const th = thStart + wStart * dur * u * 0.85 - 52 * Math.log(Math.max(0.04, 1 - 0.92 * u * u))
-    const rad = deg2rad(th)
-    const bhOffY = APEX_Y + apexDy(t) - CY
-    const x = RX * r * Math.cos(rad)
-    const y = bhOffY * u + RY * r * Math.sin(rad)
-    const sc = k === steps ? 0.04 : sStart.sc * (1 - u * 0.92)
-    const rot = u > 0.45 ? 65 * ((u - 0.45) / 0.55) : 0
-    const op = u < 0.72 ? 1 : k === steps ? 0 : Math.max(0.15, 1 - ((u - 0.72) / 0.28) * 0.85)
-    const suf = k === steps ? ', 100%' : ''
+    const sStart = orbitState(thStart, orbitScale(suck))
     itemLines.push(
-      `${PCT(t)}${suf} { opacity: ${NUM(op)}; transform: translate(${NUM(x)}px, ${NUM(y)}px) scale(${NUM(sc)}) rotate(${NUM(rot)}deg); }`
+      `${PCT(suck)} { opacity: 1; transform: translate(${NUM(sStart.x)}px, ${NUM(sStart.y)}px) scale(${NUM(sStart.sc)}) rotate(0deg); }`
     )
-    const linkOp = u < 0.62 ? 1 : u >= 0.88 ? 0 : 1 - (u - 0.62) / 0.26
     linkLines.push(
-      `${PCT(t)}${suf} { opacity: ${NUM(linkOp)}; transform: rotate(${NUM(th)}deg) scale(${NUM3(k === steps ? 0.04 : r)}); }`
+      `${PCT(suck)} { opacity: 1; transform: rotate(${NUM(thStart)}deg) scale(${NUM3(orbitScale(suck))}); }`
     )
-  }
 
-  return `
+    const steps = 10
+    for (let k = 1; k <= steps; k++) {
+      const u = k / steps
+      const t = suck + dur * u
+      const r = orbitScale(t) * Math.pow(Math.max(0.015, 1 - u * u), 1.15)
+      const th = thStart + wStart * dur * u * 0.85 - 52 * Math.log(Math.max(0.04, 1 - 0.92 * u * u))
+      const rad = deg2rad(th)
+      const bhOffY = APEX_Y + apexDyAt(t) - CY
+      const x = RX * r * Math.cos(rad)
+      const y = bhOffY * u + RY * r * Math.sin(rad)
+      const sc = k === steps ? 0.04 : sStart.sc * (1 - u * 0.92)
+      const rot = u > 0.45 ? 65 * ((u - 0.45) / 0.55) : 0
+      const op = u < 0.72 ? 1 : k === steps ? 0 : Math.max(0.15, 1 - ((u - 0.72) / 0.28) * 0.85)
+      const suf = k === steps ? ', 100%' : ''
+      itemLines.push(
+        `${PCT(t)}${suf} { opacity: ${NUM(op)}; transform: translate(${NUM(x)}px, ${NUM(y)}px) scale(${NUM(sc)}) rotate(${NUM(rot)}deg); }`
+      )
+      const linkOp = u < 0.62 ? 1 : u >= 0.88 ? 0 : 1 - (u - 0.62) / 0.26
+      linkLines.push(
+        `${PCT(t)}${suf} { opacity: ${NUM(linkOp)}; transform: rotate(${NUM(th)}deg) scale(${NUM3(k === steps ? 0.04 : r)}); }`
+      )
+    }
+
+    return `
       @keyframes item-${i} {
         ${itemLines.join('\n        ')}
       }
@@ -215,58 +270,48 @@ const buildItemAndLinkKeyframes = (i) => {
         ${PCT(enter + 1.3)}, ${PCT(suck)} { opacity: 1; }
         ${PCT(suck + 1.45)}, 100% { opacity: 0; }
       }`
-}
+  }
 
-const buildApexMoveKeyframes = () => {
-  const times = [18.5, 20.2, 22.0, 23.8, 25.6, 27.4, 29.0]
-  const stops = times.map((t) => `${PCT(t)} { transform: translate(0px, ${NUM(apexDy(t))}px); }`)
-  return `
+  const buildApexMoveKeyframes = () => {
+    const times = [18.5, 20.2, 22.0, 23.8, 25.6, 27.4, 29.0]
+    const stops = times.map((t) => `${PCT(t)} { transform: translate(0px, ${NUM(apexDyAt(t))}px); }`)
+    return `
       @keyframes apex-move {
         0%, ${stops[0]}
         ${stops.slice(1, -1).join('\n        ')}
-        ${PCT(29.0)}, 100% { transform: translate(0px, -104px); }
+        ${PCT(29.0)}, 100% { transform: translate(0px, ${NUM(cfg.apexDy)}px); }
       }`
-}
+  }
 
-const buildWmMoveKeyframes = () => {
-  const times = [18.5, 20.2, 22.0, 23.8, 25.6, 27.4, 29.0]
-  const stops = times.map((t) => {
-    const s = smoothstep((t - 18.5) / 10.5)
-    return `${PCT(t)} { transform: translate(0px, ${NUM(6 * s)}px) scale(${NUM(1 + 0.98 * s)}); }`
-  })
-  return `
+  const buildWmMoveKeyframes = () => {
+    const times = [18.5, 20.2, 22.0, 23.8, 25.6, 27.4, 29.0]
+    const stops = times.map((t) => {
+      const s = smoothstep((t - 18.5) / 10.5)
+      return `${PCT(t)} { transform: translate(0px, ${NUM(cfg.wmDy * s)}px) scale(${NUM3(1 + (cfg.wmFinalScale - 1) * s)}); }`
+    })
+    return `
       @keyframes wm-move {
         0%, ${stops[0]}
         ${stops.slice(1, -1).join('\n        ')}
-        ${PCT(29.0)}, 100% { transform: translate(0px, 6px) scale(1.98); }
+        ${PCT(29.0)}, 100% { transform: translate(0px, ${NUM(cfg.wmDy)}px) scale(${NUM3(cfg.wmFinalScale)}); }
       }`
-}
+  }
 
-const buildCtaMoveKeyframes = () => {
-  const times = [18.8, 20.5, 22.2, 23.9, 25.6, 27.3, 29.0]
-  const stops = times.map((t) => {
-    const s = smoothstep((t - 18.8) / 10.2)
-    return `${PCT(t)} { transform: translate(0px, ${NUM(-106 * s)}px) scale(${NUM(1 + 0.65 * s)}); }`
-  })
-  return `
+  const buildCtaMoveKeyframes = () => {
+    const times = [18.8, 20.5, 22.2, 23.9, 25.6, 27.3, 29.0]
+    const stops = times.map((t) => {
+      const s = smoothstep((t - 18.8) / 10.2)
+      return `${PCT(t)} { transform: translate(0px, ${NUM(cfg.ctaDy * s)}px) scale(${NUM3(1 + (cfg.ctaFinalScale - 1) * s)}); }`
+    })
+    return `
       @keyframes cta-move {
         0%, ${stops[0]}
         ${stops.slice(1, -1).join('\n        ')}
-        ${PCT(29.0)}, 100% { transform: translate(0px, -106px) scale(1.65); }
+        ${PCT(29.0)}, 100% { transform: translate(0px, ${NUM(cfg.ctaDy)}px) scale(${NUM3(cfg.ctaFinalScale)}); }
       }`
-}
-
-const renderFlatLabel = (key, text, y, size, paths) => {
-  const g = paths[key]
-  if (g && g.d) {
-    return `<path class="lbl-top" d="${g.d}" transform="translate(0 ${y})" />`
   }
-  const dy = Math.round(size * 0.34)
-  return `<text class="lbl-top" x="0" y="${y + dy}" text-anchor="middle" font-family="${FONT_FALLBACK}" font-size="${size}" font-weight="600">${text}</text>`
-}
 
-export const renderPpt = (lang, t, el) => {
-  const labelSize = lang === 'zh' ? 22.5 : 20.5
+  const labelSize = lang === 'zh' ? cfg.labelSizeZh : cfg.labelSizeEn
   const labelWeight = 600
   const labelTracking = lang === 'zh' ? 0.04 : 0.015
 
@@ -287,7 +332,7 @@ export const renderPpt = (lang, t, el) => {
     key: 'cta',
     text: t.cta,
     lang,
-    size: 22,
+    size: cfg.ctaFontSize,
     weight: lang === 'zh' ? 600 : 650,
     tracking: lang === 'zh' ? 0.06 : 0.02
   })
@@ -295,7 +340,7 @@ export const renderPpt = (lang, t, el) => {
   const paths = renderTextPaths(specs)
 
   const ctaW = t.ctaWidth || (lang === 'zh' ? 284 : 272)
-  const ctaH = 58
+  const ctaH = cfg.ctaH
   const ctaTextWidth = paths.cta?.width || (lang === 'zh' ? 104 : 96)
   const chevW = 24
   const ctaGap = 14
@@ -303,15 +348,17 @@ export const renderPpt = (lang, t, el) => {
   const ctaTextCenterX = -contentW / 2 + ctaTextWidth / 2
   const ctaChevX = -contentW / 2 + ctaTextWidth + ctaGap
 
+  const linkD = `M ${cfg.linkStart} 0 Q ${cfg.linkCtrlX} ${cfg.linkCtrlY} ${cfg.linkEnd} 0`
   const linkMarkup = t.items
     .map(
       (_, i) => `    <g class="link-arm la${i}">
-      <path class="link-rail" vector-effect="non-scaling-stroke" d="M 516 0 Q 290 -42 66 0" fill="none" stroke-width="1.35" stroke-dasharray="4 6" stroke-linecap="round" />
-      <path class="link-pulse lp${i}" vector-effect="non-scaling-stroke" pathLength="100" d="M 516 0 Q 290 -42 66 0" fill="none" stroke-width="2.5" stroke-linecap="round" />
+      <path class="link-rail" vector-effect="non-scaling-stroke" d="${linkD}" fill="none" stroke-width="1.35" stroke-dasharray="4 6" stroke-linecap="round" />
+      <path class="link-pulse lp${i}" vector-effect="non-scaling-stroke" pathLength="100" d="${linkD}" fill="none" stroke-width="2.5" stroke-linecap="round" />
     </g>`
     )
     .join('\n')
 
+  const iconOff = NUM(-40 * cfg.iconScale)
   const itemMarkup = t.items
     .map((item, i) => {
       const icName = item.id.replace(/^ic-/, '')
@@ -319,12 +366,12 @@ export const renderPpt = (lang, t, el) => {
       if (!iconBody) throw new Error(`Missing icon body for ${icName}`)
       const lines = item.lines
         .map((line, li) => {
-          const y = item.lines.length === 1 ? 68 : li === 0 ? 62 : 86
+          const y = item.lines.length === 1 ? cfg.labelY1 : cfg.labelY2[li]
           return `          ${renderFlatLabel(`cap_${i}_${li}`, line, y, labelSize, paths)}`
         })
         .join('\n')
       return `    <g class="cap-item c${i}">
-      <g transform="translate(-66 -66) scale(1.65)">
+      <g transform="translate(${iconOff} ${iconOff}) scale(${NUM3(cfg.iconScale)})">
         ${iconBody}
       </g>
       <g class="cap-lbl l${i}">
@@ -348,7 +395,7 @@ ${lines}
 
   const ctaLabelNode = paths.cta?.d
     ? `<path d="${paths.cta.d}" fill="#FFFFFF" transform="translate(${NUM(ctaTextCenterX)} 0)" />`
-    : `<text x="${NUM(ctaTextCenterX)}" y="8" text-anchor="middle" font-family="${FONT_FALLBACK}" font-size="22" font-weight="600" fill="#FFFFFF">${t.cta}</text>`
+    : `<text x="${NUM(ctaTextCenterX)}" y="8" text-anchor="middle" font-family="${FONT_FALLBACK}" font-size="${cfg.ctaFontSize}" font-weight="600" fill="#FFFFFF">${t.cta}</text>`
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" fill="none">
   <title>AnyDB</title>
@@ -552,10 +599,10 @@ ${el.iconStyles}
         }
         .layer-intro, .orbit-scale, .data-links, .blades-life, .hub-life, .hub-dark, .hub-rim,
         .turbine-life, .cap-item, .bh-orbit-glint, .wm-sheen, .cta-sheen { opacity: 0; }
-        .apex-move { transform: translate(0px, -104px); }
-        .bh-life { opacity: 1; transform: scale(2.12); }
-        .wm-move { transform: translate(0px, 6px) scale(1.98); }
-        .cta-move { transform: translate(0px, -106px) scale(1.65); }
+        .apex-move { transform: translate(0px, ${NUM(cfg.apexDy)}px); }
+        .bh-life { opacity: 1; transform: scale(${NUM3(cfg.bhFinalScale)}); }
+        .wm-move { transform: translate(0px, ${NUM(cfg.wmDy)}px) scale(${NUM3(cfg.wmFinalScale)}); }
+        .cta-move { transform: translate(0px, ${NUM(cfg.ctaDy)}px) scale(${NUM3(cfg.ctaFinalScale)}); }
       }
     </style>
 
@@ -714,10 +761,10 @@ ${el.iconStyles}
   <svg id="layer-intro-orbit" class="layer-intro" x="0" y="0" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" overflow="visible">
     <g transform="translate(${CX} ${CY})">
       <g class="orbit-scale" fill="none">
-        <path class="orb-sub orb-draw-out" vector-effect="non-scaling-stroke" pathLength="100" d="${ellipsePath(630, 248)}" stroke-width="0.9" stroke-linecap="round" />
+        <path class="orb-sub orb-draw-out" vector-effect="non-scaling-stroke" pathLength="100" d="${ellipsePath(cfg.orbOutRx, cfg.orbOutRy)}" stroke-width="0.9" stroke-linecap="round" />
         <path class="orb-main orb-draw-main" vector-effect="non-scaling-stroke" pathLength="100" d="${ellipsePath(RX, RY)}" stroke-width="1.2" stroke-linecap="round" />
         <ellipse class="orb-dash" vector-effect="non-scaling-stroke" cx="0" cy="0" rx="${RX}" ry="${RY}" stroke-width="1.4" stroke-dasharray="10 8" stroke-linecap="round" />
-        <path class="orb-sub orb-draw-in" vector-effect="non-scaling-stroke" pathLength="100" d="${ellipsePath(345, 136)}" stroke-width="1" stroke-linecap="round" />
+        <path class="orb-sub orb-draw-in" vector-effect="non-scaling-stroke" pathLength="100" d="${ellipsePath(cfg.orbInRx, cfg.orbInRy)}" stroke-width="1" stroke-linecap="round" />
       </g>
     </g>
 
@@ -734,40 +781,42 @@ ${itemMarkup}
     <g transform="translate(${CX} ${APEX_Y})">
       <g class="apex-move">
         <g class="turbine-life">
-          <circle class="turb-ring" cx="0" cy="0" r="35" fill="none" stroke-width="32" />
-          <g class="turb-fast" fill="none" stroke-linecap="round">
-            <path class="turb-hi" d="M 30 0 A 30 30 0 0 1 9 29" stroke-width="4.6" stroke-opacity="0.88" />
-            <path class="turb-mid" d="M 0 36 A 36 36 0 0 1 -34 12" stroke-width="5.2" stroke-opacity="0.82" />
-            <path class="turb-hi" d="M -30 0 A 30 30 0 0 1 -9 -29" stroke-width="4.6" stroke-opacity="0.88" />
-            <path class="turb-mid" d="M 0 -36 A 36 36 0 0 1 34 -12" stroke-width="5.2" stroke-opacity="0.82" />
-          </g>
-          <g class="turb-spiral" fill="none" stroke-linecap="round">
-            <path class="turb-hi" d="M 51 0 C 46 28, 22 36, 12 15" stroke-width="2.6" stroke-opacity="0.84" />
-            <path class="turb-deep" d="M 0 51 C -28 46, -36 22, -15 12" stroke-width="2.4" stroke-opacity="0.72" />
-            <path class="turb-hi" d="M -51 0 C -46 -28, -22 -36, -12 -15" stroke-width="2.6" stroke-opacity="0.84" />
-            <path class="turb-deep" d="M 0 -51 C 28 -46, 36 -22, 15 -12" stroke-width="2.4" stroke-opacity="0.72" />
-          </g>
-          <g class="turb-wake" fill="none" stroke-linecap="round">
-            <path class="turb-mid" d="M 56 -10 A 57 57 0 0 1 28 50" stroke-width="1.6" stroke-opacity="0.54" />
-            <path class="turb-hi" d="M -22 54 A 58 58 0 0 1 -57 12" stroke-width="1.6" stroke-opacity="0.48" />
-            <path class="turb-mid" d="M -56 10 A 57 57 0 0 1 -28 -50" stroke-width="1.6" stroke-opacity="0.54" />
-            <path class="turb-hi" d="M 22 -54 A 58 58 0 0 1 57 -12" stroke-width="1.6" stroke-opacity="0.48" />
+          <g transform="scale(${NUM3(cfg.turbineScale)})">
+            <circle class="turb-ring" cx="0" cy="0" r="35" fill="none" stroke-width="32" />
+            <g class="turb-fast" fill="none" stroke-linecap="round">
+              <path class="turb-hi" d="M 30 0 A 30 30 0 0 1 9 29" stroke-width="4.6" stroke-opacity="0.88" />
+              <path class="turb-mid" d="M 0 36 A 36 36 0 0 1 -34 12" stroke-width="5.2" stroke-opacity="0.82" />
+              <path class="turb-hi" d="M -30 0 A 30 30 0 0 1 -9 -29" stroke-width="4.6" stroke-opacity="0.88" />
+              <path class="turb-mid" d="M 0 -36 A 36 36 0 0 1 34 -12" stroke-width="5.2" stroke-opacity="0.82" />
+            </g>
+            <g class="turb-spiral" fill="none" stroke-linecap="round">
+              <path class="turb-hi" d="M 51 0 C 46 28, 22 36, 12 15" stroke-width="2.6" stroke-opacity="0.84" />
+              <path class="turb-deep" d="M 0 51 C -28 46, -36 22, -15 12" stroke-width="2.4" stroke-opacity="0.72" />
+              <path class="turb-hi" d="M -51 0 C -46 -28, -22 -36, -12 -15" stroke-width="2.6" stroke-opacity="0.84" />
+              <path class="turb-deep" d="M 0 -51 C 28 -46, 36 -22, 15 -12" stroke-width="2.4" stroke-opacity="0.72" />
+            </g>
+            <g class="turb-wake" fill="none" stroke-linecap="round">
+              <path class="turb-mid" d="M 56 -10 A 57 57 0 0 1 28 50" stroke-width="1.6" stroke-opacity="0.54" />
+              <path class="turb-hi" d="M -22 54 A 58 58 0 0 1 -57 12" stroke-width="1.6" stroke-opacity="0.48" />
+              <path class="turb-mid" d="M -56 10 A 57 57 0 0 1 -28 -50" stroke-width="1.6" stroke-opacity="0.54" />
+              <path class="turb-hi" d="M 22 -54 A 58 58 0 0 1 57 -12" stroke-width="1.6" stroke-opacity="0.48" />
+            </g>
           </g>
         </g>
         <g class="blades-life">
           <g class="blades-spin">
-            <g class="brand-rotor" transform="scale(0.95) translate(-64 -64)">
+            <g class="brand-rotor" transform="scale(${NUM3(cfg.rotorScale)}) translate(-64 -64)">
               <use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/>
             </g>
           </g>
         </g>
         <g class="hub-life">
-          <g class="brand-rotor" transform="scale(0.95) translate(-64 -64)">
+          <g class="brand-rotor" transform="scale(${NUM3(cfg.rotorScale)}) translate(-64 -64)">
             <use href="#hc"/>
           </g>
         </g>
-        <circle class="hub-dark" cx="0" cy="0" r="17.1" fill="#01030C" />
-        <circle class="hub-rim" cx="0" cy="0" r="17.5" fill="none" stroke-width="1.5" />
+        <circle class="hub-dark" cx="0" cy="0" r="${NUM(hubR)}" fill="#01030C" />
+        <circle class="hub-rim" cx="0" cy="0" r="${NUM(hubR + 0.4)}" fill="none" stroke-width="1.5" />
       </g>
     </g>
   </svg>
@@ -777,7 +826,7 @@ ${itemMarkup}
       <g class="apex-move">
         <g class="bh-life">
           <g class="bh-tilt">
-            <g transform="scale(3.7)">
+            <g transform="scale(${NUM3(cfg.bhBaseScale)})">
               ${el.blackholeInner}
               <circle class="bh-orbit-glint" cx="0" cy="0" r="6.62" fill="none" stroke="url(#bh-glint-g)" stroke-width="0.62" stroke-linecap="round" stroke-dasharray="9.5 32.1" filter="url(#bh-glow)" />
             </g>
@@ -790,7 +839,7 @@ ${itemMarkup}
   <svg id="layer-hero-wordmark" class="layer-hero" x="0" y="0" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" overflow="visible">
     <g transform="translate(${CX} ${WM_Y})">
       <g class="wm-move">
-        <g transform="scale(3.45) translate(-65.36 -19.4)">
+        <g transform="scale(${NUM3(cfg.wmBaseScale)}) translate(-65.36 -19.4)">
           <use class="wm-depth" href="#wm-paths" transform="translate(0.46 0.80)" />
           <use class="wm-top" href="#wm-paths" />
           <g clip-path="url(#wm-clip)">
