@@ -5,7 +5,7 @@
 ## 每次修改必须改名
 
 - 每次修改 `src/` 中的徽章或图片资源，必须递增版本号改名（例如 `badge.8.svg` 改为 `badge.9.svg`），严禁复用原文件名。
-- 每个版式目录 `src/ppt/<布局>/conf.js` 通过 `ver` 控制输出版本号，产物位于 `out/ppt/<布局>/<版本>/zh.svg` 与 `out/ppt/<布局>/<版本>/en.svg`（当前为手机竖版 `mobile/1` 与桌面横版 `wide/12`）。
+- 每个版式目录 `src/ppt/<布局>/conf.js` 通过 `ver` 控制输出版本号，产物位于 `out/ppt/<布局>/<版本>/zh.svg` 与 `out/ppt/<布局>/<版本>/en.svg`（当前为手机竖版 `mobile/2` 与桌面横版 `wide/12`）。
 - 修改某版式的画面或文案后，必须递增该 `conf.js` 中的 `ver`；运行 `./gen.js` 会自动删除 `out/ppt/<布局>/` 下被替代的旧版本目录。
 - 改名后必须删除被替代的旧版本独立源文件与压缩产物，仅保留需要继续保留的独立资源（如 `badge.8.svg`）。
 - 原因：GitHub（camo 图片代理）与 AtomGit CDN 会对同名图片做强缓存，原地覆盖会导致线上组织页长期显示旧图。
@@ -21,7 +21,7 @@
 
 - 所有修改均在 `src/` 中的源文件或 `src/ppt/<布局>/conf.js` 进行，不得直接手改 `out/` 下的压缩产物。
 - 独立 SVG 运行 `bun run minify`（提交时 `.githooks/pre-commit` 钩子也会自动执行），多版式组合页运行 `./gen.js`。
-- `README.md` 与 `profile/README.md` 默认居中引用手机竖版（如 `./out/ppt/mobile/1/zh.svg` 与 `../out/ppt/mobile/1/en.svg`），同时保留桌面横版产物 `out/ppt/wide/12/{zh,en}.svg` 供宽屏场景选用。
+- `README.md` 与 `profile/README.md` 默认居中引用手机竖版（如 `./out/ppt/mobile/2/zh.svg` 与 `../out/ppt/mobile/2/en.svg`），同时保留桌面横版产物 `out/ppt/wide/12/{zh,en}.svg` 供宽屏场景选用。
 
 ## 校验与双端推送
 

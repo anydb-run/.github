@@ -1,5 +1,5 @@
 export default {
-  ver: 1,
+  ver: 2,
   layout: {
     w: 640,
     h: 740,
@@ -18,7 +18,7 @@ export default {
     linkCtrlX: 112,
     linkCtrlY: -22,
     apexY: 282,
-    apexDy: -102,
+    apexDy: -84,
     rotorScale: 0.85,
     turbineScale: 0.895,
     bhBaseScale: 3.7,
@@ -26,7 +26,7 @@ export default {
     bhMid2Scale: 1.72,
     bhFinalScale: 2.4,
     wmY: 360,
-    wmDy: 22,
+    wmDy: 43,
     wmBaseScale: 2.85,
     wmFinalScale: 2.38,
     iconScale: 1.22,
@@ -35,7 +35,7 @@ export default {
     labelY1: 58,
     labelY2: [54, 76],
     ctaY: 668,
-    ctaDy: -88,
+    ctaDy: -71,
     ctaH: 58,
     ctaFinalScale: 1.48,
     ctaFontSize: 22
