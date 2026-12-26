@@ -80,7 +80,7 @@ export function renderOrbit(layout, copy, label) {
     .map(({ id, lines }, i) => {
       if (!Object.hasOwn(icon, id)) throw Error('Missing model ' + id)
       const { angle: a, shift, sinkAt } = nodes[i]
-      const letters = lines.join('').replaceAll(' ', '').length
+      const letters = lines.reduce((sum, _, j) => sum + copy.line[id + j].shape.length, 0)
       let written = 0
       const text = lines
         .map((_, j) =>

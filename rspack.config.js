@@ -6,8 +6,8 @@ import { layouts } from './tool/lib/layout.js'
 
 const root = import.meta.dirname
 const alias = {}
-for (const { name, copy, file } of await layouts()) {
-  for (const lang of Object.keys(copy)) alias[`@slides/${name}/${lang}.svg`] = file(lang)
+for (const { name, file } of layouts()) {
+  for (const lang of ['zh', 'en']) alias[`@slides/${name}/${lang}.svg`] = file(lang)
 }
 
 // Keep the demo portable, including when opened directly via file://.

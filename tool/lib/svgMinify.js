@@ -5,12 +5,14 @@ import { optimize } from 'svgo'
 
 const root = resolve(import.meta.dirname, '../..')
 const source = join(root, 'src')
-const animated = [
+const animated = (slide) => [
   {
     name: 'preset-default',
     params: {
       overrides: {
         inlineStyles: false,
+        // Preserve lang and avoid recomputing the full motion cascade on every node.
+        ...(slide ? { removeUnknownsAndDefaults: false } : {}),
         // Animation keyframes can reveal initially transparent layers.
         removeHiddenElems: false,
         collapseGroups: false,
@@ -22,11 +24,11 @@ const animated = [
   }
 ]
 
-export function svgOptimize(raw, path = 'out.svg', multipass = true) {
+export function svgOptimize(raw, path = 'out.svg', { slide = false } = {}) {
   return optimize(raw, {
     path,
-    multipass,
-    ...(raw.includes('<style') ? { plugins: animated } : {})
+    multipass: !slide,
+    ...(raw.includes('<style') ? { plugins: animated(slide) } : {})
   })
 }
 

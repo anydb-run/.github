@@ -3,8 +3,11 @@ import site from '../src/el/site.json'
 import { icon } from '../src/lib/icon/index.js'
 import { standalone } from '../tool/icon.js'
 import { arrival, count, entry, fall, finish, stagger } from '../src/lib/time.js'
-import wide from '../src/ppt/wide/conf.js'
-import mobile from '../src/ppt/mobile/conf.js'
+import { existsSync } from 'node:fs'
+import load from '@i18n.site/nt/load.js'
+import { CODE } from '@i18n.site/lang/CODE.js'
+import { layouts } from '../tool/lib/layout.js'
+import { locales, parseCopy } from '../tool/lib/locale.js'
 
 function checkSvg(svg) {
   const ids = [...svg.matchAll(/ id="([^"]+)"/g)].map((m) => m[1])
@@ -34,16 +37,50 @@ test('published icons match the individual exports', async () => {
   }
 })
 
-for (const [layout, { ver, copy }] of Object.entries({ wide, mobile })) {
-  for (const [lang, { caption }] of Object.entries(copy)) {
+const translations = await locales()
+const siteCopy = new URL('../../site/anydb/site/i18n/', import.meta.url)
+test.skipIf(!existsSync(siteCopy))('captions match the local AnyDB site', async () => {
+  for (const { lang, caption } of translations) {
+    const copy = load(await Bun.file(new URL(lang + '/_.nt', siteCopy)).text())
+    expect(caption, lang).toBe(copy.brief)
+  }
+})
+
+test('targeted builds reject unknown languages and remove duplicates', async () => {
+  await expect(locales(['../'])).rejects.toThrow('Unknown language')
+  expect((await locales(['fr', 'fr', 'it'])).map(({ lang }) => lang)).toEqual(['fr', 'it'])
+})
+
+test('translations cover the language list and reject incomplete copy', async () => {
+  expect(translations.map(({ lang }) => lang)).toEqual(CODE)
+  const raw = await Bun.file('i18n/zh/anydb.nt').text()
+  expect(() => parseCopy('zh', raw.replace(/^cta:.*$/m, ''))).toThrow('zh: missing cta')
+  expect(() => parseCopy('zh', raw + '\nextra: xxx')).toThrow('unexpected translation keys')
+  expect(translations.find(({ lang }) => lang === 'en').caption).toBe(
+    'All springs from One, moves in One, returns to One'
+  )
+})
+for (const { name: layout, ver, file } of layouts()) {
+  for (const { lang, caption } of translations) {
     test(`${layout} ${lang} references are self-contained and current`, async () => {
-      const path = `out/ppt/${layout}/${ver}/${lang}.svg`
-      const readme = lang === 'zh' ? 'README.md' : 'profile/README.md'
-      const page = await Bun.file(readme).text()
-      expect(page).toContain(path + '"')
-      expect(page).toContain(path + '#still"')
-      const svg = await Bun.file(path).text()
-      expect(svg).toContain(caption.replaceAll('\n', ' '))
+      if (lang === 'zh' || lang === 'en') {
+        const path = `out/${lang}/${layout}.${ver}.svg`
+        const readme = lang === 'zh' ? 'README.md' : 'profile/README.md'
+        const page = await Bun.file(readme).text()
+        expect(page).toContain(path + '"')
+        expect(page).toContain(path + '#still"')
+      }
+      const svg = await Bun.file(file(lang)).text()
+      expect(svg).toContain(`lang="${lang}"`)
+      const title = svg.match(/<title>AnyDB · (.*?)<\/title>/)?.[1]
+      expect(
+        title
+          ?.replaceAll('&apos;', "'")
+          .replaceAll('&quot;', '"')
+          .replaceAll('&lt;', '<')
+          .replaceAll('&gt;', '>')
+          .replaceAll('&amp;', '&')
+      ).toBe(caption)
       const pen = [...svg.matchAll(/<path [^>]*class="word-pen"[^>]*>/g)]
       expect(pen).toHaveLength(9)
       expect(pen).toHaveLength(site.pen.length)

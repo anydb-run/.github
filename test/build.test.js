@@ -15,19 +15,23 @@ async function sandbox(run) {
   }
 }
 
-test('unknown layouts fail before generating or pruning any output', async () => {
-  await expect(layouts(['wide', 'missing'])).rejects.toThrow('Unknown layout missing')
+test('unknown layouts fail before generating or pruning any output', () => {
+  expect(() => layouts(['wide', 'missing'])).toThrow('Unknown layout missing')
 })
 
 test('pruning preserves non-slide files, sibling folders and future versions', () =>
   sandbox(async (dir) => {
-    for (const file of ['1/zh.svg', '2/en.svg', '2/diagram.svg', '3/en.svg', '4/zh.svg', 'draft/en.svg'])
-      await Bun.write(join(dir, file), 'fixture')
-    await prune({ dir, ver: 3, copy: { zh: {}, en: {} } })
-    expect((await readdir(dir)).sort()).toEqual(['2', '3', '4', 'draft'])
-    expect(await readdir(join(dir, '2'))).toEqual(['diagram.svg'])
-    for (const file of ['3/en.svg', '4/zh.svg', 'draft/en.svg'])
-      expect(await Bun.file(join(dir, file)).exists()).toBe(true)
+    const keep = ['badge.8.svg', 'mobile.3.svg', 'mobile.4.svg', 'wide.1.svg', 'draft/mobile.1.svg']
+    for (const file of [...keep, 'mobile.1.svg', 'mobile.2.svg']) await Bun.write(join(dir, file), 'fixture')
+    await prune(dir, [{ name: 'mobile', ver: 3 }])
+    expect((await readdir(dir)).sort()).toEqual([
+      'badge.8.svg',
+      'draft',
+      'mobile.3.svg',
+      'mobile.4.svg',
+      'wide.1.svg'
+    ])
+    expect(await readdir(join(dir, 'draft'))).toEqual(['mobile.1.svg'])
   }))
 
 test('badges exclude slide assets and paths outside the source tree', () => {
@@ -69,7 +73,7 @@ test('the hook uses only staged badge content and handles rename and deletion', 
     expect(git('show', ':out/new.svg')).toContain('working')
   }))
 
-test('Rspack emits a standalone demo with all current layouts and languages', () =>
+test('Rspack emits a standalone demo with both layouts in Chinese and English', () =>
   sandbox(async (path) => {
     const { rspack } = await import('@rspack/core')
     const { default: config } = await import('../rspack.config.js')
@@ -89,9 +93,10 @@ test('Rspack emits a standalone demo with all current layouts and languages', ()
     const slides = [...html.matchAll(/data:application\/gzip;base64,([a-zA-Z0-9+/=]+)/g)].map(([, data]) =>
       gunzipSync(Buffer.from(data, 'base64')).toString()
     )
+    expect(slides).toHaveLength(4)
     let total = 0
-    for (const { copy, file } of await layouts()) {
-      for (const lang of Object.keys(copy)) {
+    for (const { file } of layouts()) {
+      for (const lang of ['zh', 'en']) {
         const svg = await Bun.file(file(lang)).text()
         expect(slides.includes(svg)).toBe(true)
         total += Buffer.byteLength(svg)

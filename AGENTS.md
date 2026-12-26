@@ -5,23 +5,23 @@
 ## 每次修改必须改名
 
 - 每次修改 `src/` 中的徽章或图片资源，必须递增版本号改名（例如 `badge.8.svg` 改为 `badge.9.svg`），严禁复用原文件名。
-- 每个版式目录 `src/ppt/<布局>/conf.js` 通过 `ver` 控制输出版本号，产物位于 `out/ppt/<布局>/<版本>/zh.svg` 与 `out/ppt/<布局>/<版本>/en.svg`（当前为手机竖版 `mobile/2` 与桌面横版 `wide/12`）。
-- 修改某版式的画面或文案后，必须递增该 `conf.js` 中的 `ver`；运行 `./gen.js` 会自动删除 `out/ppt/<布局>/` 下被替代的旧版本目录。
+- 每个版式文件 `src/ppt/<布局>.js` 通过 `ver` 控制输出版本号，产物位于 `out/<语言>/<布局>.<版本>.svg`。
+- 修改画面或文案后，必须递增受影响版式的 `ver`。运行 `./gen.js` 会自动删除各语言下被替代的旧版本图片。
 - 改名后必须删除被替代的旧版本独立源文件与压缩产物，仅保留需要继续保留的独立资源（如 `badge.8.svg`）。
 - 原因：GitHub（camo 图片代理）与 AtomGit CDN 会对同名图片做强缓存，原地覆盖会导致线上组织页长期显示旧图。
 
 ## 独立元素与生成脚本
 
 - 可复用矢量元素拆分在 `src/el/`（如 `rotor.svg`、`wordmark.svg`、`blackhole.svg`、`chevron.svg` 以及 `src/el/ic/*.svg` 六个独立 3D 动态图标），只作为源码被脚本读取，不会输出到 `out/el/`。
-- 中英文共享的加载、文字转路径与参数化排版渲染逻辑统一放在 `src/lib/`（如 `el.js`、`font2svg.py`、`textPath.js`、`ppt.js`）。
-- 能力标签与按钮文案在构建时经 `textPath.js` 调用 `font2svg.py` 转为矢量 `<path>`（中文用 `PingFang SC`，英文用 `SF Pro Rounded`），能力标签与按钮文字保持扁平单层矢量风格，`AnyDB` 字标保留双层 3D 立体质感。
-- `src/ppt/<布局>/conf.js` 只负责版式参数（`layout`）、版本号（`ver`）与各语言文案（`copy`）；运行 `./gen.js`（或 `./gen.js mobile` 单独生成指定目录）会动态扫描并通过 `await import()` 加载各目录的 `conf.js`，经 `svgo` 压缩输出到 `out/ppt/<布局>/<版本>/<语言>.svg`。
+- 多语言共享的加载、文字转路径与参数化排版逻辑统一放在 `src/lib/`。
+- `src/lib/type/textPath.js` 调用 `font2svg.py` 将文字转为矢量路径，使用官网字体及 Noto Sans。能力标签与按钮文字保持扁平单层矢量风格，`AnyDB` 字标保留双层 3D 立体质感。
+- 在 `i18n/zh/anydb.nt` 维护中文，运行 `i18n-site` 翻译，核对各语言的宣传语与官网一致。`./gen.js` 生成全部版式和语言，`./gen.js mobile` 仅生成各语言竖版。
 
 ## 压缩与引用
 
-- 所有修改均在 `src/` 中的源文件或 `src/ppt/<布局>/conf.js` 进行，不得直接手改 `out/` 下的压缩产物。
+- 修改 `src/` 中的源文件或 `i18n/` 中的文案，不得直接手改 `out/` 下的压缩产物。
 - 独立 SVG 运行 `bun run minify`（提交时 `.githooks/pre-commit` 钩子也会自动执行），多版式组合页运行 `./gen.js`。
-- `README.md` 与 `profile/README.md` 默认居中引用手机竖版（如 `./out/ppt/mobile/2/zh.svg` 与 `../out/ppt/mobile/2/en.svg`），同时保留桌面横版产物 `out/ppt/wide/12/{zh,en}.svg` 供宽屏场景选用。
+- `README.md` 引用 `./out/zh/`，`profile/README.md` 引用 `../out/en/`。两处均保留横竖版、减少动态效果的 `#still` 引用和居中布局。
 
 ## 校验与双端推送
 

@@ -8,7 +8,8 @@ import { lettering } from './type/textPath.js'
 import { rotor } from './scene/rotor.js'
 import { renderOrbit } from './orbit/index.js'
 
-export function renderPpt(lang, copy, el, cfg) {
+export function renderPpt(copy, el, cfg) {
+  const { lang, defs, rtl } = copy
   const {
     w,
     h,
@@ -24,16 +25,17 @@ export function renderPpt(lang, copy, el, cfg) {
   const captionY = (markBottom + buttonY - buttonHeight / 2) / 2
   const [, , offset, , flightY] = cfg.orbit
   const cx = w / 2
-  const { defs, label, caption, size, ctaWidth } = lettering(lang, copy, cfg)
+  const { label, caption, size, ctaWidth } = lettering(copy, cfg)
+  const captionScale = Math.min(width / caption.width, ((captionY - markBottom) * 1.34) / caption.height)
   const title = wordmark()
   const intro = rotor(cfg.rotorScale, cfg.draftY)
   const disk = blackhole(el, cfg, intro.hub)
-  const brief = assemble('brief-path', caption, size, finish + slow(0.1), slow(1.28))
+  const brief = assemble('brief-path', caption, size, finish + slow(0.1), slow(1.28), rtl)
   const orbit = renderOrbit(cfg, copy, label)
-  const cta = button(label, ctaWidth, cfg)
+  const cta = button(label, ctaWidth, cfg, rtl)
 
   return `<svg id="still" xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none" lang="${lang}">
-  <title>AnyDB · ${copy.caption.replaceAll('\n', ' ')}</title>
+  <title>AnyDB · ${copy.caption.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</title>
   ${el.blackholeDefs}
   <defs>
     ${intro.defs}
@@ -114,7 +116,7 @@ export function renderPpt(lang, copy, el, cfg) {
     <g transform="translate(0 ${endY})"><g class="brand">
       <g transform="scale(${endScale})">${title.body}</g>
     </g></g>
-    <g class="caption" transform="translate(0 ${captionY}) scale(${width / caption.width})">${brief.body}</g>
+    <g class="caption" transform="translate(0 ${captionY}) scale(${captionScale})">${brief.body}</g>
   </g>
   ${cta.body}
 </svg>`

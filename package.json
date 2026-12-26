@@ -5,6 +5,7 @@
   "scripts": {
     "prepare": "bun ./tool/hookInstall.js",
     "minify": "bun ./tool/svgMinify.js",
+    "translate": "i18n-site",
     "gen": "bun ./gen.js",
     "build": "bun run gen && bun run preview",
     "preview": "bun ./tool/preview.js",
@@ -13,7 +14,31 @@
   },
   "devDependencies": {
     "18s": "0.2.26",
+    "@fontsource-variable/noto-sans": "^6.0.0",
+    "@fontsource-variable/noto-sans-arabic": "^6.0.0",
+    "@fontsource-variable/noto-sans-armenian": "^6.0.0",
+    "@fontsource-variable/noto-sans-bengali": "^6.0.0",
+    "@fontsource-variable/noto-sans-devanagari": "^6.0.0",
+    "@fontsource-variable/noto-sans-ethiopic": "^6.0.0",
+    "@fontsource-variable/noto-sans-georgian": "^6.0.0",
+    "@fontsource-variable/noto-sans-gujarati": "^6.0.0",
+    "@fontsource-variable/noto-sans-gurmukhi": "^6.0.0",
+    "@fontsource-variable/noto-sans-hebrew": "^6.0.0",
+    "@fontsource-variable/noto-sans-kannada": "^6.0.0",
+    "@fontsource-variable/noto-sans-khmer": "^6.0.0",
+    "@fontsource-variable/noto-sans-lao": "^6.0.0",
+    "@fontsource-variable/noto-sans-malayalam": "^6.0.0",
+    "@fontsource-variable/noto-sans-myanmar": "^6.0.0",
+    "@fontsource-variable/noto-sans-oriya": "^6.0.0",
+    "@fontsource-variable/noto-sans-sinhala": "^6.0.0",
+    "@fontsource-variable/noto-sans-tamil": "^6.0.0",
+    "@fontsource-variable/noto-sans-telugu": "^6.0.0",
+    "@fontsource-variable/noto-sans-thai": "^6.0.0",
     "@rspack/core": "^2.3.7",
     "svgo": "^4.1.0"
+  },
+  "dependencies": {
+    "@i18n.site/lang": "^0.3.0",
+    "@i18n.site/nt": "^0.1.2"
   }
 }

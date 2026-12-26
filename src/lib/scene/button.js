@@ -1,7 +1,7 @@
 import { clock } from '../../el/site.json'
 import { finish, lockup, closing } from '../time.js'
 
-export function button(label, ctaWidth, { w, button }) {
+export function button(label, ctaWidth, { w, button }, rtl) {
   const cx = w / 2
   const [buttonY, finalY, bw, bh] = button
   const arrowScale = bh / 48
@@ -9,6 +9,7 @@ export function button(label, ctaWidth, { w, button }) {
   const gap = bh * 0.24
   // Center the resting pair including the round line caps.
   const rightEdge = 19.7 + arrowStroke / 2
+  const dir = rtl ? -1 : 1
   const textX = -(gap + rightEdge * arrowScale) / 2
   const arrowX = textX + ctaWidth / 2 + gap
   const pill = `<rect x="${-bw / 2}" y="${-bh / 2}" width="${bw}" height="${bh}" rx="${bh / 2}"/>`
@@ -17,8 +18,8 @@ export function button(label, ctaWidth, { w, button }) {
     x = (bw - bh) / 2
   const outline = `M0 -${r}H${x}a${r} ${r} 0 0 1 0 ${bh}H-${x}a${r} ${r} 0 0 1 0 -${bh}Z`
   let i = 0
-  const letters = label('cta', 0, textX, () => +(i++ * 0.1).toFixed(2))
-  const arrows = `translate(${arrowX} ${-8 * arrowScale}) scale(${arrowScale})`
+  const letters = label('cta', 0, dir * textX, (count) => +(i++ * Math.min(0.1, 0.6 / count)).toFixed(3))
+  const arrows = `translate(${dir * arrowX} ${-8 * arrowScale}) scale(${dir * arrowScale} ${arrowScale})`
   return {
     defs: `<clipPath id="pill">${pill}</clipPath>
       <clipPath id="button-wipe"><rect class="button-wipe" x="-${bw / 2 + 2}" y="-${bh / 2 + 2}" width="${bw + 4}" height="${bh + 4}"/></clipPath>`,
@@ -31,7 +32,7 @@ export function button(label, ctaWidth, { w, button }) {
       .button-arrows use+use{animation-delay:${start + 1.63}s}
       @keyframes arrow{from{opacity:0;stroke-dashoffset:20px}8%{opacity:1}to{opacity:1;stroke-dashoffset:0}}
       .button-wipe{animation:wipe .91s ease-in-out ${start + 2}s both}
-      @keyframes wipe{from{transform:translateX(-${bw + 5}px)}to{transform:translateX(0)}}
+      @keyframes wipe{from{transform:translateX(${-dir * (bw + 5)}px)}to{transform:translateX(0)}}
       .button-shadow{animation:appear .77s ease-out ${start + 2.3}s both}
       .button-sketch{animation:erase .15s linear ${start + 2.86}s both}
       @keyframes erase{from{opacity:1}to{opacity:0}}

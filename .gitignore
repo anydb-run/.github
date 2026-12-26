@@ -1,4 +1,5 @@
 node_modules/
+__pycache__/
 .bun/
 .codegraph
 .DS_Store
