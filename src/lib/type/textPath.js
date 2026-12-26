@@ -2,7 +2,7 @@ import { join } from 'node:path'
 
 const SCRIPT = join(import.meta.dirname, 'font2svg.py')
 
-export const renderTextPaths = (specs) => {
+const renderTextPaths = (specs) => {
   const cmd = Bun.which('uv') ? ['uv', 'run', '--script'] : ['python3']
   const result = Bun.spawnSync([...cmd, SCRIPT], {
     stdin: Buffer.from(JSON.stringify(specs)),
@@ -14,28 +14,31 @@ export const renderTextPaths = (specs) => {
 }
 
 export function lettering(lang, { items, caption, cta }, { labelSize, button }) {
-  const spec = (key, text, size, weight = 600, tracking = 0) =>
-    ({ key, text, size, weight, tracking })
-  const ctaSize = Math.round(button[3] * (lang === 'zh' ? .405 : .44))
+  const spec = (key, text, size, weight, tracking = 0) => ({ key, text, size, weight, tracking })
+  const ctaSize = Math.round(button[3] * (lang === 'zh' ? 0.405 : 0.44))
   // Measure at a shared em size, then fit the block uniformly to the wordmark.
   const size = 24
-  const rows = caption.split('\n').map((text, i) =>
-    spec('caption' + i, text, size, 550, lang === 'zh' ? .04 : .005)
-  )
+  const rows = caption
+    .split('\n')
+    .map((text, i) => spec('caption' + i, text, size, 550, lang === 'zh' ? 0.04 : 0.005))
   const { line, paths } = renderTextPaths([
-    ...items.flatMap(({ id, lines }) =>
-      lines.map((line, i) => spec(id + i, line, labelSize))
-    ),
+    ...items.flatMap(({ id, lines }) => lines.map((line, i) => spec(id + i, line, labelSize, 550))),
     ...rows,
-    spec('cta', cta, ctaSize, 650, lang === 'zh' ? .04 : .01)
+    spec('cta', cta, ctaSize, 650, lang === 'zh' ? 0.04 : 0.01)
   ])
   const glyph = (i) => 'g' + i.toString(36)
-  const defs = paths.filter(([, d]) => d).map(([i, d]) => `<path id="${glyph(i)}" d="${d}"/>`).join('')
-  const label = (key, y = 0, x = 0) => {
+  const defs = paths
+    .filter(([, d]) => d)
+    .map(([i, d]) => `<path id="${glyph(i)}" pathLength="1" d="${d}"/>`)
+    .join('')
+  const label = (key, y = 0, x = 0, next) => {
     const row = line[key]
-    const body = row.shape.map(([i, pos]) =>
-      `<use href="#${glyph(i)}" x="${pos - row.x}"/>`
-    ).join('')
+    const body = row.shape
+      .map(
+        ([i, pos]) =>
+          `<use href="#${glyph(i)}" x="${pos - row.x}"${next ? ` style="--letter:${next()}s"` : ''}/>`
+      )
+      .join('')
     return `<g transform="translate(${x} ${y}) scale(${row.scale}) translate(0 ${-row.y})">${body}</g>`
   }
   const leading = size * 1.18

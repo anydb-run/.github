@@ -1,0 +1,85 @@
+import { expect, test } from 'bun:test'
+import { icon } from '../src/lib/icon/index.js'
+import { standalone } from '../tool/icon.js'
+import { arrival, count, entry, fall, finish, stagger } from '../src/lib/time.js'
+import wide from '../src/ppt/wide/conf.js'
+import mobile from '../src/ppt/mobile/conf.js'
+
+function checkSvg(svg) {
+  const ids = [...svg.matchAll(/ id="([^"]+)"/g)].map((m) => m[1])
+  const defined = new Set(ids)
+  expect(defined.size).toBe(ids.length)
+  for (const [, id] of svg.matchAll(/(?:href="#|url\(#)([\w-]+)/g)) expect(defined.has(id)).toBe(true)
+  expect(svg).toContain('prefers-reduced-motion')
+  expect(svg).not.toMatch(/<script|<image|<foreignObject/)
+}
+
+test('published icons match the individual exports', async () => {
+  for (const id of Object.keys(icon)) {
+    const svg = await Bun.file(new URL(`../src/el/ic/${id}.svg`, import.meta.url)).text()
+    expect(svg).toBe(standalone(id))
+    expect(svg).toContain('class="draft"')
+    const strokes = svg.match(/<path [^>]*class="ink"[^>]*>/g)
+    const starts = new Set()
+    for (const stroke of strokes) {
+      expect(stroke).toContain('pathLength="100"')
+      expect(stroke.match(/ d="([^"]+)"/)[1].match(/[Mm]/g)).toHaveLength(1)
+      starts.add(stroke.match(/--at:([.\d]+)s/)[1])
+    }
+    expect(starts.size).toBeGreaterThanOrEqual(5)
+    expect(svg).toContain('class="project"')
+    expect(svg).toContain('class="pour"')
+    checkSvg(svg)
+  }
+})
+
+for (const [layout, { ver, copy }] of Object.entries({ wide, mobile })) {
+  for (const [lang, { caption }] of Object.entries(copy)) {
+    test(`${layout} ${lang} references are self-contained and current`, async () => {
+      const path = `out/ppt/${layout}/${ver}/${lang}.svg`
+      const readme = lang === 'zh' ? 'README.md' : 'profile/README.md'
+      const page = await Bun.file(readme).text()
+      expect(page).toContain(path + '"')
+      expect(page).toContain(path + '#still"')
+      const svg = await Bun.file(path).text()
+      expect(svg).toContain(caption.replaceAll('\n', ' '))
+      expect(svg.match(/class="label"/g)).toHaveLength(6)
+      expect(svg.match(/class="wire"/g)).toHaveLength(1 + 2 * count)
+      expect(svg.match(/class="spoke"/g)).toHaveLength(count)
+      expect(svg.match(/class="arc"/g)).toHaveLength(count)
+      expect(svg.match(/class="pickup"/g)).toHaveLength(6)
+      for (const name of ['button-outline', 'button-type', 'button-arrows', 'button-wipe']) {
+        expect(svg).toContain(`class="${name}"`)
+      }
+      expect(svg.match(/class="clearance"/g)).toHaveLength(count)
+      expect(svg.match(/--letter:0s/g).length).toBeGreaterThanOrEqual(count + 1)
+      expect(svg).toMatch(/<g [^>]*class="threads"[^>]*opacity="0"/)
+      const entries = [...svg.matchAll(/--entry:([\d.]+)s/g)].map(([, t]) => Number(t))
+      expect(entries).toEqual(Array.from({ length: count }, (_, i) => entry(i)))
+      expect(svg.match(/class="sketch-[0-3]"/g)).toHaveLength(4)
+      const hits = [...svg.matchAll(/--hit:([\d.]+)s/g)].map(([, t]) => Number(t))
+      expect(hits).toEqual(Array.from({ length: count }, (_, i) => arrival(i)))
+      expect(svg.match(/class="slot"/g)).toHaveLength(6)
+      expect(svg.match(/class="hub-face"/g)).toHaveLength(1)
+      for (const arc of ['origin-ring', 'divider', 'bore']) {
+        const path = svg.match(new RegExp(`<path [^>]*class="${arc}"[^>]*>`))
+        expect(path?.[0]).toContain('pathLength="100"')
+      }
+      expect(svg).not.toMatch(/>\s*[XYZ]\s*<|NaN|Infinity/)
+      expect(svg).toContain('class="dimensions"')
+      expect(svg).not.toContain('class="r-dark"')
+      const face = svg.indexOf('class="hub-face"')
+      expect(svg.indexOf('class="sf0"')).toBeLessThan(face)
+      expect(svg.indexOf('class="pf0"')).toBeGreaterThan(face)
+      expect(svg).not.toContain('@keyframes hide')
+      const arrivals = [...svg.matchAll(/--hit:[\d.]+s;--start:([\d.]+)s/g)].map(([, t]) => Number(t) + fall)
+      expect(arrivals).toHaveLength(6)
+      for (let i = 0; i < 3; i++) {
+        expect(arrivals[i]).toBe(arrivals[i + 3])
+        expect(arrivals.filter((t) => Math.abs(t - finish + i * stagger) < 0.001)).toHaveLength(2)
+      }
+      expect(svg).toContain('transform:scale(0);opacity:0;visibility:hidden')
+      checkSvg(svg)
+    })
+  }
+}

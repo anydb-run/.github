@@ -1,44 +1,23 @@
 #!/usr/bin/env -S bun
-import { resolve } from 'node:path'
-import { SVG_EXT, svgMinifyList, svgMinifyLog } from './lib/svgMinify.js'
+import { badgePath, writeBadge } from './lib/svgMinify.js'
 
-const ROOT = resolve(import.meta.dirname, '..'),
-  gitOut = (arg_li) => {
-    const proc = Bun.spawnSync(['git', ...arg_li], {
-      cwd: ROOT,
-      stdout: 'pipe',
-      stderr: 'pipe'
-    })
-    return [proc.exitCode, proc.stdout.toString()]
-  },
-  gitRun = (arg_li) =>
-    Bun.spawnSync(['git', ...arg_li], {
-      cwd: ROOT,
-      stdout: 'inherit',
-      stderr: 'inherit'
-    }).exitCode,
-  svgStaged = () => {
-    const [code, out] = gitOut([
-      'diff',
-      '--cached',
-      '--name-only',
-      '--no-renames',
-      '-z',
-      '--',
-      'src'
-    ])
-    if (code !== 0) process.exit(code)
-    return out.split('\0').filter((item) => item && item.endsWith(SVG_EXT))
-  },
-  main = async () => {
-    const svg_li = svgStaged()
-    if (!svg_li.length) return
-    const res_li = await svgMinifyList(svg_li)
-    svgMinifyLog(res_li)
-    if (res_li.length) {
-      const code = gitRun(['add', '-A', '--', 'out'])
-      if (code !== 0) process.exit(code)
-    }
+function git(...args) {
+  const proc = Bun.spawnSync(['git', ...args], { cwd: import.meta.dirname + '/..', stderr: 'inherit' })
+  if (proc.exitCode !== 0) process.exit(proc.exitCode)
+  return proc.stdout.toString()
+}
+
+// Use the index even for partially staged badges. Never stage unrelated output.
+const changes = git('diff', '--cached', '--name-status', '--no-renames', '-z', '--', 'src').split('\0')
+for (let i = 0; i + 1 < changes.length; i += 2) {
+  const path = changes[i + 1]
+  const name = badgePath(path)
+  if (!name) continue
+  const out = 'out/' + name
+  if (changes[i] === 'D') {
+    git('--literal-pathspecs', 'rm', '--ignore-unmatch', '--', out)
+  } else {
+    await writeBadge(name, git('show', ':' + path))
+    git('--literal-pathspecs', 'add', '--', out)
   }
-
-await main()
+}

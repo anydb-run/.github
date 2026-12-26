@@ -6,18 +6,12 @@
       "name": "@anydb/readme",
       "devDependencies": {
         "18s": "0.2.26",
-        "@1-/read": "^0.1.1",
-        "@3-/write": "^0.1.2",
         "svgo": "^4.1.0",
       },
     },
   },
   "packages": {
     "18s": ["18s@0.2.26", "", {}, "sha512-ucbvH/JOsUI1Wh00sMICqbcKzVLGeTPbyfVdLZ3noKbvl3cTorKHzsS/zfx2HZ1zbCaLEl9m3GgcgSgUMVXohw=="],
-
-    "@1-/read": ["@1-/read@0.1.1", "", {}, "sha512-Zz2eYvS6cQSTgOJkjEaB/4lk/0RUD8vJOhlw9nmubVT2ZqfSZmQ+YAr5XXIm75Bv375U6jsbh2BNPvzvWNvKYg=="],
-
-    "@3-/write": ["@3-/write@0.1.2", "", {}, "sha512-JpyUJqefKlpP5jwNKI6CWimBQYOzhCCn0c3fLPQ3hR5hBZ7n83qF81LVrbZliBhK0raPrasL2n+pvlnElBMLXA=="],
 
     "boolbase": ["boolbase@1.0.0", "", {}, "sha512-JZOSA7Mo9sNGB8+UjSgzdLtokWAky1zbztM3WRLCbZ70/3cTANmQmOdR7y2g+J0e2WXywy1yS468tY+IruqEww=="],
 

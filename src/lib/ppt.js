@@ -1,37 +1,44 @@
 import { blackhole } from './scene/blackhole.js'
 import { button } from './scene/button.js'
-import { rotationCss } from './scene/rotation.js'
-import { finish, launch, lockup, closing, slow } from './scene/time.js'
+import { rotationCss } from './orbit/rotation.js'
+import { finish, launch, lockup, closing, slow } from './time.js'
 import { assemble } from './type/assembly.js'
 import { lettering } from './type/textPath.js'
 import { rotor } from './scene/rotor.js'
-import { renderOrbit } from './scene/orbit.js'
+import { renderOrbit } from './orbit/index.js'
 
 export function renderPpt(lang, copy, el, cfg) {
-  const { w, h, cy, mark, button: [, buttonY, , buttonHeight] } = cfg
+  const {
+    w,
+    h,
+    cy,
+    mark,
+    button: [, buttonY, , buttonHeight]
+  } = cfg
   const [startY, endY, startScale, width] = mark
-  const markWidth = 46.264, markHeight = 14.046
+  const markWidth = 46.264,
+    markHeight = 14.046
   const endScale = width / markWidth
   // Center the caption in the visible gap, excluding the button glow.
-  const markBottom = endY + markHeight * endScale / 2
+  const markBottom = endY + (markHeight * endScale) / 2
   const captionY = (markBottom + buttonY - buttonHeight / 2) / 2
   const [, , offset, , flightY] = cfg.orbit
   const cx = w / 2
   const { defs, label, caption, size, ctaWidth } = lettering(lang, copy, cfg)
-  const title = assemble('title-path', markWidth, markHeight, 13.53, 0, 2.05)
-  const intro = rotor(cfg.rotorScale)
+  const title = assemble('title-path', markWidth, markHeight, 13.53, 0)
+  const intro = rotor(cfg.rotorScale, cfg.draftY)
   const disk = blackhole(el, cfg, intro.hub)
-  const brief = assemble('brief-path', caption.width, caption.height, size, finish + slow(.1), slow(1.28), {
-    flat: true, glyphScale: caption.glyphScale
+  const brief = assemble('brief-path', caption.width, caption.height, size, finish + slow(0.1), slow(1.28), {
+    flat: true,
+    glyphScale: caption.glyphScale
   })
   const orbit = renderOrbit(cfg, copy, label)
-  const cta = button(lang, label, ctaWidth, cfg)
+  const cta = button(label, ctaWidth, cfg)
 
   return `<svg id="still" xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none" lang="${lang}">
   <title>AnyDB · ${copy.caption.replaceAll('\n', ' ')}</title>
   ${el.blackholeDefs}
   <defs>
-    ${el.rotorDefs}
     ${intro.defs}
     ${el.wordmarkDefs}
     ${el.chevronDefs}
@@ -55,16 +62,16 @@ export function renderPpt(lang, copy, el, cfg) {
       .approach{animation:approach 1.15s ease-in-out ${launch}s both,center ${closing} forwards}
       @keyframes approach{
         from{transform:translateY(${offset}px)}
-        to{transform:translateY(${flightY-cy}px)}
+        to{transform:translateY(${flightY - cy}px)}
       }
-      ${lockup('center', `transform:translateY(${flightY-cy}px)`, 'transform:translateY(0)', 3)}
+      ${lockup('center', `transform:translateY(${flightY - cy}px)`, 'transform:translateY(0)', 3)}
       .framing{animation:framing 1.15s ease-in-out ${launch}s both}
       @keyframes framing{to{transform:scale(${cfg.orbit[5]})}}
       ${disk.css}
       .brand{animation:focus ${closing} both}
       ${lockup('focus', `transform:translateY(${startY - endY}px) scale(${(startScale / endScale).toFixed(4)})`, 'transform:translateY(0) scale(1)', 1.4)}
       .caption{animation:caption ${closing} both}
-      ${lockup('caption', 'opacity:0', 'opacity:1', .15, .6)}
+      ${lockup('caption', 'opacity:0', 'opacity:1', 0.15, 0.6)}
       ${cta.css}
       svg:target *{animation:none!important}
       svg:target .intro{display:none}

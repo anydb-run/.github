@@ -7,13 +7,11 @@
     "minify": "bun ./tool/svgMinify.js",
     "gen": "bun ./gen.js",
     "preview": "bun ./tool/preview/build.js",
-    "icon": "bun ./tool/project/icon.js",
-    "rotor": "bun ./tool/project/rotor.js"
+    "icon": "bun ./tool/icon.js",
+    "rotor": "bun ./tool/site/build.js"
   },
   "devDependencies": {
     "18s": "0.2.26",
-    "@1-/read": "^0.1.1",
-    "@3-/write": "^0.1.2",
     "svgo": "^4.1.0"
   }
 }
