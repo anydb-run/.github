@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test'
 import { cp, mkdir, mkdtemp, readdir, rm, symlink } from 'node:fs/promises'
+import { gunzipSync } from 'node:zlib'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { layouts, prune } from '../tool/lib/layout.js'
@@ -66,4 +67,35 @@ test('the hook uses only staged badge content and handles rename and deletion', 
     hook()
     expect(git('ls-files', 'out')).toBe('out/new.svg\n')
     expect(git('show', ':out/new.svg')).toContain('working')
+  }))
+
+test('Rspack emits a standalone demo with all current layouts and languages', () =>
+  sandbox(async (path) => {
+    const { rspack } = await import('@rspack/core')
+    const { default: config } = await import('../rspack.config.js')
+    const output = { ...config.output, path }
+    await new Promise((resolve, reject) => {
+      rspack({ ...config, output }, (error, stats) => {
+        if (error) return reject(error)
+        if (stats.hasErrors()) return reject(Error(stats.toString({ all: false, errors: true })))
+        resolve()
+      })
+    })
+    expect(await readdir(path)).toEqual(['index.html'])
+    const html = await Bun.file(join(path, 'index.html')).text()
+    expect(html.includes('<script>')).toBe(true)
+    expect(html.includes('<style>')).toBe(true)
+    expect(/<script[^>]+src=|<link[^>]+stylesheet|file:\/\//i.test(html)).toBe(false)
+    const slides = [...html.matchAll(/data:application\/gzip;base64,([a-zA-Z0-9+/=]+)/g)].map(([, data]) =>
+      gunzipSync(Buffer.from(data, 'base64')).toString()
+    )
+    let total = 0
+    for (const { copy, file } of await layouts()) {
+      for (const lang of Object.keys(copy)) {
+        const svg = await Bun.file(file(lang)).text()
+        expect(slides.includes(svg)).toBe(true)
+        total += Buffer.byteLength(svg)
+      }
+    }
+    expect(Buffer.byteLength(html)).toBeLessThan(total / 2)
   }))

@@ -62,7 +62,7 @@ test('each lensed contour keeps its topology and settles on the static path', as
     const contours = [...track.matchAll(/d:path\("([^"]+)"\)/g)].map(([, d]) => d)
     expect(contours.at(-1)).toBe(path)
     expect(contours[0]).not.toBe(path)
-    const shape = (d) => d.replace(/-?[\d.]+/g, 'n')
+    const shape = (d) => d.replace(/-?[\d.]+/g, 'n').replaceAll(' ', '')
     for (const d of contours) expect(shape(d)).toBe(shape(path))
   }
 })

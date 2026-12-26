@@ -24,7 +24,7 @@ export function lettering(lang, { items, caption, cta }, { labelSize, button }) 
   const { line, paths } = renderTextPaths([
     ...items.flatMap(({ id, lines }) => lines.map((line, i) => spec(id + i, line, labelSize, 550))),
     ...rows,
-    spec('cta', cta, ctaSize, 650, lang === 'zh' ? 0.04 : 0.01)
+    { ...spec('cta', cta, ctaSize, 650, lang === 'zh' ? 0.04 : 0.01), latinButton: lang === 'en' }
   ])
   const glyph = (i) => 'g' + i.toString(36)
   const defs = paths

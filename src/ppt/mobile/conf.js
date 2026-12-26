@@ -1,7 +1,7 @@
 import copy from '../copy.js'
 
 export default {
-  ver: 20,
+  ver: 23,
   layout: {
     w: 640,
     h: 724,

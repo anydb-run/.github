@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test'
+import site from '../src/el/site.json'
 import { icon } from '../src/lib/icon/index.js'
 import { standalone } from '../tool/icon.js'
 import { arrival, count, entry, fall, finish, stagger } from '../src/lib/time.js'
@@ -43,7 +44,30 @@ for (const [layout, { ver, copy }] of Object.entries({ wide, mobile })) {
       expect(page).toContain(path + '#still"')
       const svg = await Bun.file(path).text()
       expect(svg).toContain(caption.replaceAll('\n', ' '))
+      const pen = [...svg.matchAll(/<path [^>]*class="word-pen"[^>]*>/g)]
+      expect(pen).toHaveLength(9)
+      expect(pen).toHaveLength(site.pen.length)
+      let previous = 0
+      for (const [i, [path]] of pen.entries()) {
+        expect(path).toContain('pathLength="100"')
+        expect(path.match(/ d="([^"]+)"/)[1].match(/[Mm]/g)).toHaveLength(1)
+        const [, span, delay] = path.match(/write-mark ([.\d]+)s linear ([.\d]+)s both/)
+        expect(+delay).toBeGreaterThanOrEqual(previous)
+        expect(+span).toBeGreaterThan(0)
+        previous = +delay + +span
+        expect(+delay).toBe(site.pen[i][0])
+        expect(previous).toBeCloseTo(site.pen[i][1], 4)
+      }
+      expect(previous).toBeCloseTo(site.clock.start, 4)
+      expect(svg).not.toContain('word-trace')
       expect(svg.match(/class="label"/g)).toHaveLength(6)
+      const curves = [...svg.matchAll(/\.(?:reach|read)\d+\{animation:\w+ [\d.]+s linear\(([^)]+)\)/g)]
+      expect(curves).toHaveLength(2 * count)
+      for (const [, points] of curves) {
+        const [initial, launch] = points.split(',', 2)
+        expect(initial).toBe('1 0%')
+        expect(launch).toMatch(/^1 [\d.]+%$/)
+      }
       expect(svg.match(/class="wire"/g)).toHaveLength(1 + 2 * count)
       expect(svg.match(/class="spoke"/g)).toHaveLength(count)
       expect(svg.match(/class="arc"/g)).toHaveLength(count)

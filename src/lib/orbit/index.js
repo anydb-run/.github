@@ -1,7 +1,7 @@
 import { icon } from '../icon/index.js'
 import { paint, style } from '../icon/material.js'
 import { surface, radiusAt } from './surface.js'
-import { inspiral } from './inspiral.js'
+import { inspiral, limit } from './inspiral.js'
 import { circuit } from './circuit.js'
 import { cues } from './rotation.js'
 import { arrival, capture, count, entry, fall, finish, launch, pct, stagger } from '../time.js'
@@ -31,10 +31,12 @@ export function renderOrbit(layout, copy, label) {
   // inner pairs cannot overtake their neighbors and obscure the labels.
   const shrink = (method) =>
     samples.map((u) => `${pct(u)}{transform:${method}(${inspiral(u).radius.toFixed(4)})}`).join('')
-  const sweep = (sign) =>
-    Array.from({ length: 81 }, (_, i) => i / 80)
-      .map((u) => `${pct(u)}{transform:rotate(${(sign * inspiral(u).extra).toFixed(2)}deg)}`)
-      .join('')
+  // Once the capped angular rate is reached, the rest of the turn is linear.
+  const resolution = 80
+  const steps = Math.ceil(limit * resolution)
+  const sweep = [...Array.from({ length: steps }, (_, i) => i / resolution), limit, 1]
+    .map((u) => `${pct(u)}{transform:rotate(calc(var(--spin,1) * ${inspiral(u).extra.toFixed(2)}deg))}`)
+    .join('')
   const plunge = `${finish - capture}s linear ${capture}s forwards`
   const trip = `${fall}s linear var(--start) forwards`
   const zoom = `${capture - launch}s linear ${launch}s both`
@@ -55,11 +57,10 @@ export function renderOrbit(layout, copy, label) {
     .focusIcon{animation:compensate ${zoom}}
     @keyframes compensate{${scaleTrack(-0.28)}}
     .slot{animation:sink ${trip}}
-    .plunge{animation:plunge ${plunge}}
-    .unwind{animation:unwind ${plunge}}
+    .plunge,.unwind{animation:plunge ${plunge}}
+    .unwind{--spin:-1}
     @keyframes sink{${shrink('scale')}0%,95%{opacity:1}100%{opacity:0;visibility:hidden}}
-    @keyframes plunge{${sweep(1)}}
-    @keyframes unwind{${sweep(-1)}}
+    @keyframes plunge{${sweep}}
     .art-shadow{animation:appear .7s ease-out var(--hit) both}
     .label{paint-order:stroke fill;stroke:white;stroke-width:125;stroke-linejoin:round}
     .label use{animation:write .48s ease-out calc(var(--entry) + .78s + var(--letter)) both}

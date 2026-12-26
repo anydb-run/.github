@@ -1,4 +1,6 @@
-import { clock } from '../el/site.json'
+import site from '../el/site.json'
+
+export const { clock } = site
 
 // Seconds. The last frame holds while the disk and call to action stay alive.
 export const slow = (seconds) => Math.round(seconds * 900) / 1000

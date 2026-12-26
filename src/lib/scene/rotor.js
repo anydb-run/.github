@@ -123,7 +123,7 @@ export function rotor(scale, draftY) {
       @keyframes nucleus{from{stop-color:#1396f8}to{stop-color:#01030c}}
       @keyframes mantle{from{stop-color:#1662e7}to{stop-color:#01030c}}
       @keyframes surface{0%{stop-color:#1542bc}35%{stop-color:#32b8ff}100%{stop-color:#01030c}}
-      .cap-wall,.disc,.ribs-hub,.word-hatch,.sight{opacity:0}
+      .cap-wall,.disc,.ribs-hub,.sight{opacity:0}
       .sight{animation-name:s-sight,sight-ink;animation-duration:${lens}s,1.4s;animation-delay:0s,${clock.filled - 1.4}s}
       @keyframes sight-ink{from{stroke:#1650c2}to{stroke:#dbf5ff}}
       .rotor{opacity:0;animation:retire ${lens}s linear both}

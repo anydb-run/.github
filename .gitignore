@@ -1,4 +1,4 @@
-node_modules
+node_modules/
 .bun/
 .codegraph
 .DS_Store
@@ -10,4 +10,7 @@ node_modules
 .env
 .env.*
 
+/.cache/
+/.rspack-cache/
+/dist/
 /preview.html

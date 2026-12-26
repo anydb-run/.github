@@ -88,9 +88,9 @@ export function surface({ orbit, rimRadius }, nodes) {
     }
     for (const [index, { angle }] of nodes.entries()) {
       const v = 1 + f * (radial(phase + angle) - 1)
-      motion.scalar('reach' + index, t, v, (k) => `transform:scale(var(--kx,${k}),var(--ky,${k}))`, 275)
+      motion.curve('reach' + index, 'radius', t, v, 275)
       // Keep labels upright and nearly constant in size across the far arc.
-      motion.scalar('read' + index, t, 1 / v, (k) => `transform:scale(${k})`, 48)
+      motion.curve('read' + index, 'upright', t, 1 / v, 48)
     }
   }
   // A fixed contour in the projection plane lets the light circulate
@@ -111,5 +111,12 @@ export function surface({ orbit, rimRadius }, nodes) {
       )
       .join('')}
   </g>`
-  return { css: motion.css(), defs, body }
+  // Fix one axis per arc endpoint. All other anchors scale uniformly.
+  const css = `@keyframes radius {
+    from{transform:scale(var(--kx,0),var(--ky,0))}
+    to{transform:scale(1)}
+  }
+  @keyframes upright{from{transform:scale(0)}to{transform:scale(1)}}
+  ${motion.css()}`
+  return { css, defs, body }
 }

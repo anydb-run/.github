@@ -2,6 +2,7 @@ import { blackhole } from './scene/blackhole.js'
 import { button } from './scene/button.js'
 import { rotationCss } from './orbit/rotation.js'
 import { finish, launch, lockup, closing, slow } from './time.js'
+import { box, wordmark } from './type/mark.js'
 import { assemble } from './type/assembly.js'
 import { lettering } from './type/textPath.js'
 import { rotor } from './scene/rotor.js'
@@ -16,8 +17,7 @@ export function renderPpt(lang, copy, el, cfg) {
     button: [, buttonY, , buttonHeight]
   } = cfg
   const [startY, endY, startScale, width] = mark
-  const markWidth = 46.264,
-    markHeight = 14.046
+  const [, , markWidth, markHeight] = box
   const endScale = width / markWidth
   // Center the caption in the visible gap, excluding the button glow.
   const markBottom = endY + (markHeight * endScale) / 2
@@ -25,13 +25,10 @@ export function renderPpt(lang, copy, el, cfg) {
   const [, , offset, , flightY] = cfg.orbit
   const cx = w / 2
   const { defs, label, caption, size, ctaWidth } = lettering(lang, copy, cfg)
-  const title = assemble('title-path', markWidth, markHeight, 13.53, 0)
+  const title = wordmark()
   const intro = rotor(cfg.rotorScale, cfg.draftY)
   const disk = blackhole(el, cfg, intro.hub)
-  const brief = assemble('brief-path', caption.width, caption.height, size, finish + slow(0.1), slow(1.28), {
-    flat: true,
-    glyphScale: caption.glyphScale
-  })
+  const brief = assemble('brief-path', caption, size, finish + slow(0.1), slow(1.28))
   const orbit = renderOrbit(cfg, copy, label)
   const cta = button(label, ctaWidth, cfg)
 
@@ -40,9 +37,7 @@ export function renderPpt(lang, copy, el, cfg) {
   ${el.blackholeDefs}
   <defs>
     ${intro.defs}
-    ${el.wordmarkDefs}
     ${el.chevronDefs}
-    <g id="title-path"><use href="#anydb-type" transform="translate(-66.132 -20.125)"/></g>
     ${defs}
     ${orbit.defs}
     <g id="brief-path">${caption.body}</g>

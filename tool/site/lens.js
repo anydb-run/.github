@@ -4,6 +4,11 @@ import { round } from '../../src/lib/projection/camera.js'
 // Invert the site's two ray intersections at a fixed orbital radius.
 // One row is an impact parameter and one column is the angle in the ray plane.
 const data = rayTable()
+// Store path coordinates in hundredths. All poses retain the same precision
+// and command order without repeating a decimal point at every vertex.
+const units = 100
+const scale = 1 / units
+const widthOf = (width) => Math.round(width * units)
 const radius = 6.4
 const step = ((OUTER / (HEIGHT - 1)) * radius) / SHADOW
 function impact(phi, distance, indirect) {
@@ -42,13 +47,13 @@ function contour(distance, elevation, indirect) {
     return [x * r, y * r]
   }
   const points = Array.from({ length: n }, (_, i) => at(i))
-  const xy = (p) => p.map((v) => round(v, 100)).join(' ')
+  const xy = (p) => p.map((v) => Math.round(v * units)).join(' ')
   const tangent = (i, k) => points[i].map((v, j) => v + (k * (at(i + 0.01)[j] - at(i - 0.01)[j])) / 0.06)
   let d = 'M' + xy(points[0]) + 'C' + xy(tangent(0, 1))
   for (let i = 1; i <= n; i++) {
     d += (i === 1 ? ' ' : i === 2 ? 'S' : ' ') + xy(tangent(i % n, -1)) + ' ' + xy(points[i % n])
   }
-  return d + 'Z'
+  return d.replaceAll(' -', '-') + 'Z'
 }
 
 // Pull the final outer contour back to a unit ellipse. Its radial factor
@@ -94,7 +99,7 @@ export function disk(frames, duration) {
     near
       .map(
         (path, i) =>
-          `<g stroke="url(#${paint})" stroke-width="${width[i]}" opacity="${opacity[i]}">${path}</g>`
+          `<g stroke="url(#${paint})" stroke-width="${widthOf(width[i])}" opacity="${opacity[i]}">${path}</g>`
       )
       .join('')
   const gas = band(
@@ -129,14 +134,14 @@ export function disk(frames, duration) {
   </defs>
   <g id="blackhole-el">
     <circle r="11.8" fill="url(#bh-halo)"/>
-    <g stroke="url(#doppler-g)" stroke-width=".18" opacity=".8">${far}</g>
+    <g stroke="url(#doppler-g)" stroke-width="${widthOf(0.18)}" transform="scale(${scale})" opacity=".8">${far}</g>
     <circle id="bh-core" r="${radius}" fill="#01030c"/>
     <g class="photon"><circle r="6.46" stroke="#2765fb" stroke-width=".78" filter="url(#disk-soft)"/>
     <circle r="6.46" stroke="#87ecff" stroke-width=".16"/></g>
-    <g class="r-birth"><g filter="url(#disk-soft)">${gas}</g>
-    ${silk}
-    <g stroke="url(#doppler-g)" stroke-linecap="round" stroke-width=".22">${near.map(stream('pf')).join('')}</g>
-    <g stroke="url(#doppler-g)" stroke-width=".09">${glimmer}</g></g>
+    <g class="r-birth"><g filter="url(#disk-soft)"><g transform="scale(${scale})">${gas}</g></g>
+    <g transform="scale(${scale})">${silk}
+    <g stroke="url(#doppler-g)" stroke-linecap="round" stroke-width="${widthOf(0.22)}">${near.map(stream('pf')).join('')}</g>
+    <g stroke="url(#doppler-g)" stroke-width="${widthOf(0.09)}">${glimmer}</g></g></g>
   </g>
 </svg>\n`
   return { css, svg, rim: sampleRim(distances.at(-1), frames.at(-1)[1]) }

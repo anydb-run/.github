@@ -68,9 +68,12 @@ def render_item(spec, paths):
         cursor += advance + spec["tracking"] * UNIT
 
     left, top, right, bottom = bounds.bounds
+    # In a Latin button, let the descender hang below the main letter body.
+    # Keep a quarter of its depth in the visual bounds for optical balance.
+    center_bottom = bottom * 0.25 if spec.get("latinButton") and bottom > 0 else bottom
     return {
         "x": round((left + right) / 2),
-        "y": round((top + bottom) / 2),
+        "y": round((top + center_bottom) / 2),
         "scale": size / UNIT,
         "shape": shape,
         "width": round((right - left) * size / UNIT, 2),

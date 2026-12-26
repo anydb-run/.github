@@ -10,6 +10,7 @@ import * as L from '../../../site/anydb/ext/webc/wgpu/draft/letter.js'
 import { ASSEMBLY_YAW, EXTRUDE_START, EXTRUDE_END } from '../../../site/anydb/ext/webc/wgpu/draft/_.js'
 import { ramp, TURN, clamp } from '../../../site/anydb/ext/webc/ease/_.js'
 import { camera, round } from '../../src/lib/projection/camera.js'
+import { pen, traceWord } from './word.js'
 import { disk } from './lens.js'
 import { drafting } from './draft.js'
 import { timeline } from '../../src/lib/projection/track.js'
@@ -131,7 +132,7 @@ function project(t) {
     alpha('ribs-' + key, t, 0.72 * ramp(f, 0.4, 1) * (1 - ramp(fill, 0, 0.8)))
     if (part === 3) {
       track.scalar('level-hub', t, ramp(fill, 0, 0.32), zoom)
-      track.scalar('liquid', t, depth[1] * (1 - fill), (v) => `transform:translateY(${v}px)`)
+      track.scalar('liquid', t, depth[1] * (1 - fill), (v) => `transform:translateY(${round(v)}px)`, 8)
     } else track.scalar('level-' + key, t, (9.9 + 27 * fill) / 37, zoom, 150)
   }
   for (let n = 0; n < 4; n++) {
@@ -140,20 +141,7 @@ function project(t) {
     track.scalar('hatch-' + n, t, (9.9 + 27 * ramp(f, T.PAPER_FLOW_START, 1)) / 37, zoom, 150)
   }
   word(params, pose)
-  track.scalar(
-    'word-trace',
-    t,
-    params[L.FORM],
-    (v) => `transform:translateX(${round((v - 1) * 51.264)}px)`,
-    260
-  )
-  track.scalar(
-    'word-fill',
-    t,
-    params[L.FILL],
-    (v) => `transform:translateY(${round((1 - v) * 19.046)}px)`,
-    120
-  )
+  traceWord(track, t, params[L.FORM], params[L.FRAME], params[L.FILL])
   track.scalar('word-plate', t, params[L.LAYER], (v) => `transform:translateY(${round(-2.57 * v)}px)`, 40)
   alpha('word-hatch', t, params[L.HATCH] * (1 - params[L.FILL]))
   alpha('word-draft', t, 1 - ramp(params[L.FILL], 0.92, 1))
@@ -170,7 +158,7 @@ for (let i = 0; i <= Math.ceil(duration * fps); i++) {
 }
 if (pose[P.LENS] !== 1 || !clock.eclipse || !clock.vortex) throw Error('Incomplete website motion')
 const { css, svg, rim } = disk(views, duration)
-const snapshot = { clock, rim, roll: round((-pose[P.ROLL] * 360) / TURN), ...geometry, ...drawing }
+const snapshot = { clock, pen, rim, roll: round((-pose[P.ROLL] * 360) / TURN), ...geometry, ...drawing }
 await Bun.write(new URL('../../src/el/site.json', import.meta.url), JSON.stringify(snapshot, null, 2) + '\n')
 await Bun.write(new URL('../../src/el/rotor.css', import.meta.url), track.css() + css)
 await Bun.write(new URL('../../src/el/blackhole.svg', import.meta.url), svg)

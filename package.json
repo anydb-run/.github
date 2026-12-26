@@ -6,12 +6,14 @@
     "prepare": "bun ./tool/hookInstall.js",
     "minify": "bun ./tool/svgMinify.js",
     "gen": "bun ./gen.js",
-    "preview": "bun ./tool/preview/build.js",
+    "build": "bun run gen && bun run preview",
+    "preview": "bun ./tool/preview.js",
     "icon": "bun ./tool/icon.js",
     "rotor": "bun ./tool/site/build.js"
   },
   "devDependencies": {
     "18s": "0.2.26",
+    "@rspack/core": "^2.3.7",
     "svgo": "^4.1.0"
   }
 }

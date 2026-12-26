@@ -5,8 +5,11 @@ export function button(label, ctaWidth, { w, button }) {
   const cx = w / 2
   const [buttonY, finalY, bw, bh] = button
   const arrowScale = bh / 48
-  const gap = bh * 0.27
-  const textX = -(gap + 22 * arrowScale) / 2
+  const arrowStroke = 2.9
+  const gap = bh * 0.24
+  // Center the resting pair including the round line caps.
+  const rightEdge = 19.7 + arrowStroke / 2
+  const textX = -(gap + rightEdge * arrowScale) / 2
   const arrowX = textX + ctaWidth / 2 + gap
   const pill = `<rect x="${-bw / 2}" y="${-bh / 2}" width="${bw}" height="${bh}" rx="${bh / 2}"/>`
   const start = clock.start
@@ -32,25 +35,24 @@ export function button(label, ctaWidth, { w, button }) {
       .button-shadow{animation:appear .77s ease-out ${start + 2.3}s both}
       .button-sketch{animation:erase .15s linear ${start + 2.86}s both}
       @keyframes erase{from{opacity:1}to{opacity:0}}
-      .sheen{opacity:0;animation:shine 8.5s ease-in-out ${finish + 0.85}s infinite}
+      .sheen{opacity:0;animation:shine 8.5s ease-in-out ${finish + 0.1}s infinite}
       @keyframes shine{
         0%{opacity:0;transform:translateX(-${bw}px) skewX(-24deg)}
-        10%{opacity:.28}
-        24%,100%{opacity:0;transform:translateX(${bw}px) skewX(-24deg)}
+        10%{opacity:.17}
+        21%,100%{opacity:0;transform:translateX(${bw}px) skewX(-24deg)}
       }
       .lead{animation:beckon 2.8s ease-in-out infinite}
       .follow{opacity:.6;animation:follow 2.8s ease-in-out infinite}
       @keyframes beckon{
-        0%,16%,68%,100%{transform:translateX(0)}
-        31%{transform:translateX(6px)}
-        48%{transform:translateX(-1px)}
-        57%{transform:translateX(1px)}
+        0%,16%,63%,100%{transform:translateX(0)}
+        31%{transform:translateX(5px)}
+        49%{transform:translateX(-.65px)}
       }
       @keyframes follow{
-        0%,6%,68%,100%{opacity:.55;transform:translateX(0)}
+        0%,6%,68%,100%{opacity:.68;transform:translateX(0)}
         18%{opacity:1;transform:translateX(2px)}
         34%{opacity:.85;transform:translateX(5px)}
-        49%{opacity:.4;transform:translateX(-2px)}
+        49%{opacity:.56;transform:translateX(-1px)}
       }`,
     body: `<g transform="translate(${cx} ${finalY})">
     <g class="button">
@@ -61,12 +63,12 @@ export function button(label, ctaWidth, { w, button }) {
           <use href="#ch1"/><use href="#ch2"/>
         </g>
       </g>
-      <g class="button-shadow"><ellipse cy="${bh * 0.38}" rx="${bw * 0.64}" ry="${bh * 0.62}" fill="url(#blue)" opacity=".55"/></g>
+      <g class="button-shadow"><ellipse cy="${bh * 0.38}" rx="${bw * 0.58}" ry="${bh * 0.56}" fill="url(#blue)" opacity=".48"/></g>
       <g clip-path="url(#button-wipe)">
-      <g fill="url(#anydb-face)" stroke="url(#rim)" stroke-width="1.6">${pill}</g>
+      <g fill="url(#anydb-face)" stroke="url(#rim)" stroke-width="1.35">${pill}</g>
       <g clip-path="url(#pill)"><rect class="sheen" x="-35" y="-50" width="70" height="100" fill="url(#shine)"/></g>
       <g fill="#fff">${letters}</g>
-      <g transform="${arrows}" stroke="#fff" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="${arrows}" stroke="#fff" stroke-width="${arrowStroke}" stroke-linecap="round" stroke-linejoin="round">
         <g class="follow" stroke="#a2faff"><use href="#ch1"/></g>
         <g class="lead"><use href="#ch2"/></g>
       </g></g>
