@@ -9,3 +9,5 @@ node_modules
 *.tmp
 .env
 .env.*
+
+/preview.html

@@ -1,9 +1,11 @@
 #!/usr/bin/env -S bun
+import { gzipSync } from 'node:zlib'
 import { existsSync } from 'node:fs'
 import { readdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import write from '@3-/write'
+import { exportIcons } from './tool/project/icon.js'
 import { loadElements } from './src/lib/el.js'
 import { renderPpt } from './src/lib/ppt.js'
 import { svgOptimize } from './tool/lib/svgMinify.js'
@@ -13,6 +15,7 @@ const ROOT = import.meta.dirname,
   PPT_DIR = join(ROOT, 'src/ppt'),
   OUT_PPT_DIR = join(ROOT, 'out/ppt'),
   main = async () => {
+    await exportIcons()
     const filter = new Set(process.argv.slice(2).filter(Boolean)),
       el = await loadElements(EL_DIR),
       dir_li = (await readdir(PPT_DIR, { withFileTypes: true }))
@@ -32,15 +35,6 @@ const ROOT = import.meta.dirname,
 
       const ver = String(conf.ver),
         out_name_dir = join(OUT_PPT_DIR, name)
-      if (existsSync(out_name_dir)) {
-        const old_li = await readdir(out_name_dir, { withFileTypes: true })
-        for (const old of old_li) {
-          if (old.name !== ver) {
-            await rm(join(out_name_dir, old.name), { recursive: true, force: true })
-          }
-        }
-      }
-
       const langs = conf.langs || Object.keys(conf.copy)
       for (const lang of langs) {
         const t = conf.copy[lang]
@@ -50,19 +44,18 @@ const ROOT = import.meta.dirname,
           { data } = svgOptimize(raw, out_path),
           final_svg = data.endsWith('\n') ? data : data + '\n'
         write(out_path, final_svg)
-        console.log(
-          'gen out/ppt/' +
-            name +
-            '/' +
-            ver +
-            '/' +
-            lang +
-            '.svg (' +
-            Buffer.byteLength(raw) +
-            ' -> ' +
-            Buffer.byteLength(final_svg) +
-            ' B)'
-        )
+        const bytes = Buffer.byteLength(final_svg)
+        const gzip = gzipSync(final_svg, { level: 9 }).length
+        console.log(`gen out/ppt/${name}/${ver}/${lang}.svg (${bytes} B, gzip ${gzip} B)`)
+      }
+
+      if (existsSync(out_name_dir)) {
+        const old_li = await readdir(out_name_dir, { withFileTypes: true })
+        for (const old of old_li) {
+          if (old.name !== ver) {
+            await rm(join(out_name_dir, old.name), { recursive: true, force: true })
+          }
+        }
       }
     }
   }

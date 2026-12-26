@@ -17,6 +17,8 @@ const ROOT = resolve(import.meta.dirname, '../..'),
         params: {
           overrides: {
             inlineStyles: false,
+            // Animation keyframes can reveal initially transparent layers.
+            removeHiddenElems: false,
             collapseGroups: false,
             moveGroupAttrsToElems: false,
             mergePaths: false,

@@ -1,5 +1,10 @@
 <p align="center">
   <a href="https://anydb.run">
-    <img src="../out/ppt/mobile/2/en.svg" alt="AnyDB" />
+    <picture>
+      <source media="(prefers-reduced-motion: reduce) and (min-width: 900px)" srcset="../out/ppt/wide/24/en.svg#still" />
+      <source media="(prefers-reduced-motion: reduce)" srcset="../out/ppt/mobile/14/en.svg#still" />
+      <source media="(min-width: 900px)" srcset="../out/ppt/wide/24/en.svg" />
+      <img src="../out/ppt/mobile/14/en.svg" width="100%" alt="Try AnyDB, a multi-protocol distributed database" />
+    </picture>
   </a>
 </p>
